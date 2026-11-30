@@ -811,7 +811,6 @@
   gap: 6px;
 }
 
-.viewpoint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .filter-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 .enhancement-chip {
@@ -991,7 +990,6 @@
   .landing-nav-actions svg { display: none; }
   .brand-tag { display: none; }
   .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .viewpoint-grid .enhancement-chip { padding-inline: 6px; }
 }
 
 @media (max-width: 380px) {

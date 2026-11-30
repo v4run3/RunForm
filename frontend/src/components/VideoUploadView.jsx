@@ -37,7 +37,6 @@ export default function VideoUploadView({ token, onSaved }) {
   const [yoloReport, setYoloReport] = useState(null);
   const [error, setError] = useState(null);
   const [videoError, setVideoError] = useState(null);
-  const [cameraView, setCameraView] = useState('side');
   const [enhancementFilters, setEnhancementFilters] = useState([]);
   const [enhancementStrengths, setEnhancementStrengths] = useState({});
   const [previewingFilter, setPreviewingFilter] = useState(false);
@@ -133,7 +132,6 @@ export default function VideoUploadView({ token, onSaved }) {
 
     try {
       if (analysisMode === 'mediapipe') {
-        formData.append('camera_view', cameraView);
         formData.append('enhancement_filter', enhancementFilters.join(','));
         formData.append('enhancement_strengths', JSON.stringify(enhancementStrengths));
 
@@ -354,24 +352,7 @@ export default function VideoUploadView({ token, onSaved }) {
                 </button>
               </div>
 
-              {/* Viewpoint is an input to posture analysis, while filters prepare the video. */}
-              <div className="processing-groups">
-                <fieldset className="processing-options">
-                  <legend>Video viewpoint for posture analysis</legend>
-                  <div className="filter-chips-grid viewpoint-grid">
-                    <button type="button" className={`enhancement-chip ${cameraView === 'side' ? 'active' : ''}`} onClick={() => setCameraView('side')} aria-pressed={cameraView === 'side'}>
-                      <span className="chip-title">Side</span><span className="chip-desc">Best for gait</span>
-                    </button>
-                    <button type="button" className={`enhancement-chip ${cameraView === 'front' ? 'active' : ''}`} onClick={() => setCameraView('front')} aria-pressed={cameraView === 'front'}>
-                      <span className="chip-title">Front</span><span className="chip-desc">Lateral tilt</span>
-                    </button>
-                    <button type="button" className={`enhancement-chip ${cameraView === 'rear' ? 'active' : ''}`} onClick={() => setCameraView('rear')} aria-pressed={cameraView === 'rear'}>
-                      <span className="chip-title">Rear</span><span className="chip-desc">Pronation & pelvic drop</span>
-                    </button>
-                  </div>
-                </fieldset>
-
-                <fieldset className="processing-options">
+              <fieldset className="processing-options">
                   <legend>Enhancements, select any that apply</legend>
                   <div className="filter-chips-grid filter-grid">
                   <button
@@ -429,8 +410,7 @@ export default function VideoUploadView({ token, onSaved }) {
                     <span className="chip-title">Denoise</span>
                   </button>
                   </div>
-                </fieldset>
-              </div>
+              </fieldset>
 
               {/* Intensity Slider (only when a filter is chosen) */}
               {enhancementFilters.length > 0 && (
