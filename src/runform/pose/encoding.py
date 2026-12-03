@@ -177,10 +177,13 @@ def ensure_supported_input_video(input_path: str | Path) -> tuple[Path, bool]:
             check=True,
         )
         cap2 = cv2.VideoCapture(str(converted_path))
-        if not cap2.isOpened():
+        try:
+            ok, frame = cap2.read()
+        finally:
             cap2.release()
-            raise ValueError(f"Converted video for {input_path.name} cannot be read by OpenCV.")
-        cap2.release()
+        if not ok or frame is None:
+            converted_path.unlink(missing_ok=True)
+            raise ValueError("The converted video contains no decodable frames.")
         return converted_path, True
     except subprocess.CalledProcessError as err:
         stderr_msg = err.stderr.decode(errors="replace") if err.stderr else str(err)
@@ -190,5 +193,5 @@ def ensure_supported_input_video(input_path: str | Path) -> tuple[Path, bool]:
                 converted_path.unlink()
             except OSError:
                 pass
-        raise ValueError(f"Failed to decode video file '{input_path.name}': {stderr_msg}") from err
+        raise ValueError("The video stream could not be decoded. Check that the video is playable and complete.") from err
 

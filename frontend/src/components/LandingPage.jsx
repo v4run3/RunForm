@@ -131,8 +131,8 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
           </h1>
 
           <p className="hero-subhead">
-            Upload a clip or record with your camera to measure knee motion, trunk lean,
-            and left–right symmetry across your stride.
+            Upload a clip or record with your camera to measure knee motion and trunk lean.
+            Suitable side views can also support gait timing and phase-matched comparisons.
           </p>
 
           <div className="hero-actions">
@@ -325,7 +325,7 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
             <Activity size={14} />
             <span>Core Capabilities</span>
           </div>
-          <h2>Engineered for Accurate Biomechanical Analysis</h2>
+          <h2>Video-based running measurements</h2>
           <p>
             From casual 5K runners to competitive athletes, RunForm delivers quantitative
             biomechanical analysis directly in your web browser.
@@ -339,8 +339,8 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
             </div>
             <h3>Video Upload Analysis</h3>
             <p>
-              Upload pre-recorded running clips from your phone or camera. Choose between
-              MediaPipe Pose for high-speed joint tracking or YOLO for multi-runner detection.
+              Upload running clips from your phone or camera. MediaPipe Pose tracks visible
+              joints throughout the video.
             </p>
             <ul className="feature-perks">
               <li>
@@ -361,15 +361,15 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
             </div>
             <h3>Live Webcam Form Tracking</h3>
             <p>
-              Position your laptop next to a treadmill and analyze your running posture
-              live. Watch real-time joint skeleton overlays and immediate posture cues.
+              Check landmark coverage while you record and review the full recording with
+              a skeleton overlay.
             </p>
             <ul className="feature-perks">
               <li>
-                <CheckCircle size={14} /> Live 30+ FPS skeleton overlay
+                <CheckCircle size={14} /> Live landmark coverage
               </li>
               <li>
-                <CheckCircle size={14} /> Immediate trunk lean feedback
+                <CheckCircle size={14} /> View-compatible preview measurements
               </li>
               <li>
                 <CheckCircle size={14} /> Browser-based recording & export
@@ -383,15 +383,15 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
             </div>
             <h3>Temporal Movement Kinematics</h3>
             <p>
-              Window-based statistical analysis across 1s, 2s, and 3s intervals. Evaluates
-              knee flexion range of motion, trunk pitch, and bilateral left/right symmetry.
+              Review motion over time, including knee flexion and trunk lean. Timing is
+              available when the foot trajectories support reliable gait estimates.
             </p>
             <ul className="feature-perks">
               <li>
-                <CheckCircle size={14} /> Plausibility quality validation
+                <CheckCircle size={14} /> Per-measurement coverage
               </li>
               <li>
-                <CheckCircle size={14} /> Angle-wrapping discontinuity fix
+                <CheckCircle size={14} /> Estimated steps and gait cycles
               </li>
               <li>
                 <CheckCircle size={14} /> ML-ready CSV & JSON exports
@@ -405,18 +405,18 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
             </div>
             <h3>Biomechanics Knowledge Base</h3>
             <p>
-              Learn the science behind running form. Built-in reference guides for optimal
-              knee flexion at contact, hip extension at toe-off, and footstrike mechanics.
+              Learn how RunForm defines projected joint angles and estimates gait timing,
+              and which camera views support each measurement.
             </p>
             <ul className="feature-perks">
               <li>
-                <CheckCircle size={14} /> Joint angle reference ranges
+                <CheckCircle size={14} /> Joint angle definitions
               </li>
               <li>
-                <CheckCircle size={14} /> Footstrike classification guide
+                <CheckCircle size={14} /> Initial contact and toe-off estimates
               </li>
               <li>
-                <CheckCircle size={14} /> Overstride & cadence insights
+                <CheckCircle size={14} /> Footage quality and viewing limits
               </li>
             </ul>
           </div>
@@ -472,23 +472,22 @@ export default function LandingPage({ onAuth, currentSession = null, onBackToApp
               <Footprints size={14} />
               <span>Gait Metrics</span>
             </span>
-            <h2>Clinically Informed, Objectively Measured</h2>
+            <h2>What RunForm measures</h2>
             <p>
-              RunForm avoids arbitrary health labels and rule-based injury claims. Instead,
-              we focus on validated geometric kinematics:
+              Results come from visible landmarks and the movement recorded in your clip.
             </p>
             <div className="metric-highlights">
               <div className="metric-highlight-item">
                 <span className="metric-name">Knee Range of Motion</span>
-                <span className="metric-desc">Target 115°–130° for efficient swing phase flexion and absorption.</span>
+                <span className="metric-desc">The difference between the lowest and highest observed knee flexion.</span>
               </div>
               <div className="metric-highlight-item">
                 <span className="metric-name">Trunk Forward Pitch</span>
-                <span className="metric-desc">Optimal 5°–12° forward lean from the vertical axis for optimal ground force.</span>
+                <span className="metric-desc">The projected trunk angle from image vertical, signed by facing direction.</span>
               </div>
               <div className="metric-highlight-item">
-                <span className="metric-name">Bilateral Knee Symmetry</span>
-                <span className="metric-desc">Detect left vs right discrepancy across continuous running strides.</span>
+                <span className="metric-name">Phase-matched knee flexion</span>
+                <span className="metric-desc">Compares knee flexion at corresponding phases when both legs have usable cycles.</span>
               </div>
             </div>
             <button

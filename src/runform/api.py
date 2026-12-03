@@ -6,28 +6,33 @@ and media/report downloads.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
 import json
-import os
 import secrets
 import shutil
 import sqlite3
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from threading import BoundedSemaphore, Lock
+from typing import Any, Iterator, Literal
+from uuid import UUID
 
 import cv2
 import numpy as np
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+from starlette.websockets import WebSocketDisconnect
 
-from runform.pipeline import RunFormPipeline
-from runform.pose.enhancement import compute_frame_quality, enhance_frame
+from runform.pose.acquisition import ImageQualityConfig, assess_frame, prepare_frame
+from runform.pose.live import LivePosePreview
 from runform.pose.service import (
     analyze_pose_frame_image,
     analyze_pose_video_file,
@@ -35,15 +40,11 @@ from runform.pose.service import (
     frame_metrics_to_dict,
     summary_to_dict,
 )
-from runform.schema import (
-    BiomechanicalMetrics,
-    FootStrikeType,
-    VideoAnalysisReport,
-)
+from runform.pose.signals import VIEWS
 
 app = FastAPI(
     title="RunForm API",
-    description="Video-Based Running Gait Analysis and Injury Prevention API",
+    description="Video-based running-form and movement analysis",
     version="0.1.0",
 )
 
@@ -55,7 +56,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-_pipeline: RunFormPipeline | None = None
+_analysis_slots = BoundedSemaphore(2)
+_preview_slots = BoundedSemaphore(1)
+_progress_lock = Lock()
+_secret_lock = Lock()
+_progress: dict[UUID, tuple[float, dict]] = {}
 DATA_DIR = Path("data")
 DB_PATH = DATA_DIR / "runform.db"
 MEDIA_DIR = DATA_DIR / "user_media"
@@ -68,17 +73,15 @@ MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 POSE_MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def get_pipeline() -> RunFormPipeline:
-    global _pipeline
-    if _pipeline is None:
-        _pipeline = RunFormPipeline()
-    return _pipeline
-
-
-def db() -> sqlite3.Connection:
+@contextmanager
+def db() -> Iterator[sqlite3.Connection]:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def init_db() -> None:
@@ -91,6 +94,16 @@ def init_db() -> None:
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
                 created_at INTEGER NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS runner_profiles (
+                user_id TEXT PRIMARY KEY,
+                height_cm REAL,
+                weight_kg REAL,
+                FOREIGN KEY(user_id) REFERENCES users(id)
             )
             """
         )
@@ -116,9 +129,10 @@ init_db()
 
 
 def get_secret() -> bytes:
-    if not SECRET_PATH.exists():
-        SECRET_PATH.write_text(secrets.token_urlsafe(48), encoding="utf-8")
-    return SECRET_PATH.read_text(encoding="utf-8").strip().encode("utf-8")
+    with _secret_lock:
+        if not SECRET_PATH.exists():
+            SECRET_PATH.write_text(secrets.token_urlsafe(48), encoding="utf-8")
+        return SECRET_PATH.read_text(encoding="utf-8").strip().encode("utf-8")
 
 
 def b64url_encode(data: bytes) -> str:
@@ -190,6 +204,22 @@ class AuthRequest(BaseModel):
     password: str
 
 
+class RunnerMeasurements(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    height_cm: float | None = Field(strict=True, ge=30, le=300)
+    weight_kg: float | None = Field(strict=True, ge=2, le=700)
+
+
+class RunnerProfile(RunnerMeasurements):
+    bmi: float | None
+
+
+def runner_profile(height_cm: float | None, weight_kg: float | None) -> RunnerProfile:
+    bmi = round(weight_kg / (height_cm / 100) ** 2, 1) if height_cm is not None and weight_kg is not None else None
+    return RunnerProfile(height_cm=height_cm, weight_kg=weight_kg, bmi=bmi)
+
+
 class FrameAnalysisRequest(BaseModel):
     image_base64: str
     frame_idx: int = 0
@@ -204,9 +234,65 @@ class EnhancePreviewRequest(BaseModel):
     strengths: dict[str, float] | None = None
 
 
+class MeasurementResponse(BaseModel):
+    name: str
+    value: float | None
+    unit: str
+    definition: str
+    status: Literal["available", "unavailable"]
+    valid_sample_count: int
+    coverage: float
+    reliability: str
+    unavailable_reason: str | None
+    statistics: dict[str, float] | None
+
+
+class AnalysisResponse(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    analysis_id: UUID
+    video_id: UUID
+    analysis_status: Literal["insufficient_data", "measurements_only", "estimated_running_gait"] | None = None
+    biomechanical_metrics: dict[str, MeasurementResponse] | None = None
+    time_series: dict[str, list[tuple[float, float | None]]] | None = None
+    output_artifacts: dict[str, str]
+
+
 @app.get("/api/health")
 def health_check() -> dict[str, str]:
     return {"status": "healthy", "service": "RunForm API"}
+
+
+@app.websocket("/api/pose-preview")
+async def pose_preview_socket(socket: WebSocket):
+    view = socket.query_params.get("view", "unknown")
+    direction = socket.query_params.get("direction", "unknown")
+    if view not in VIEWS or direction not in {"unknown", "left", "right"}:
+        await socket.close(code=1008)
+        return
+    if not _preview_slots.acquire(blocking=False):
+        await socket.close(code=1013)
+        return
+    preview = LivePosePreview(view, direction)
+    try:
+        await socket.accept()
+        origin = time.monotonic()
+        while True:
+            encoded = await asyncio.wait_for(socket.receive_bytes(), timeout=15)
+            if len(encoded) > 256_000:
+                await socket.close(code=1009)
+                return
+            sample = await run_in_threadpool(preview.process, encoded, time.monotonic() - origin)
+            await socket.send_json(sample)
+    except WebSocketDisconnect:
+        pass
+    except asyncio.TimeoutError:
+        await socket.close(code=1000)
+    except ValueError:
+        await socket.close(code=1007)
+    finally:
+        await run_in_threadpool(preview.close)
+        _preview_slots.release()
 
 
 @app.post("/api/auth/register")
@@ -249,134 +335,66 @@ def me(user: dict[str, str] = Depends(current_user)) -> dict[str, str]:
     return user
 
 
-@app.post("/api/analyze-frame")
-def analyze_frame_endpoint(payload: FrameAnalysisRequest) -> dict[str, Any]:
-    try:
-        header_split = payload.image_base64.split(",")
-        encoded_data = header_split[-1]
-        img_bytes = base64.b64decode(encoded_data)
-        np_arr = np.frombuffer(img_bytes, np.uint8)
-        frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-
-        if frame is None:
-            raise HTTPException(status_code=400, detail="Invalid image data")
-
-        pipeline = get_pipeline()
-        result, annotated = pipeline.analyze_frame(
-            frame=frame,
-            frame_idx=payload.frame_idx,
-            draw_overlay=True,
-        )
-
-        annotated_b64 = ""
-        if annotated is not None:
-            _, buffer = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 80])
-            annotated_b64 = "data:image/jpeg;base64," + base64.b64encode(buffer).decode("utf-8")
-
-        first_metrics = next(iter(result.metrics.values()), BiomechanicalMetrics())
-        first_strike = next(iter(result.foot_strike.values()), FootStrikeType.UNKNOWN)
-        feedback = pipeline.advisor.evaluate(first_metrics, strike_type=first_strike)
-
-        return {
-            "frame_index": result.frame_index,
-            "timestamp_sec": result.timestamp_sec,
-            "annotated_image": annotated_b64,
-            "primary_strike": first_strike.value,
-            "metrics": {
-                "knee_flexion_left": first_metrics.knee_flexion_left_deg,
-                "knee_flexion_right": first_metrics.knee_flexion_right_deg,
-                "trunk_lean": first_metrics.trunk_lean_deg,
-            },
-            "feedback": {
-                "risk_level": feedback.risk_level.value,
-                "flags": feedback.flags,
-                "recommendations": feedback.recommendations,
-            },
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+@app.get("/api/profile")
+def get_runner_profile(user: dict[str, str] = Depends(current_user)) -> RunnerProfile:
+    with db() as conn:
+        row = conn.execute(
+            "SELECT height_cm, weight_kg FROM runner_profiles WHERE user_id = ?", (user["id"],)
+        ).fetchone()
+    return runner_profile(row["height_cm"], row["weight_kg"]) if row else runner_profile(None, None)
 
 
-@app.post("/api/analyze-video")
-async def analyze_video_endpoint(
-    file: UploadFile = File(...),
-    user: dict[str, str] = Depends(current_user),
-) -> dict[str, Any]:
-    if not file.filename:
-        raise HTTPException(status_code=400, detail="No file provided")
-
-    analysis_id = str(uuid.uuid4())
-    user_dir = MEDIA_DIR / user["id"] / analysis_id
-    user_dir.mkdir(parents=True, exist_ok=True)
-    input_path = user_dir / f"source_{Path(file.filename).name}"
-    output_path = user_dir / "annotated.mp4"
-    report_path = user_dir / "report.json"
-
-    try:
-        with open(input_path, "wb") as f:
-            shutil.copyfileobj(file.file, f)
-
-        pipeline = get_pipeline()
-        report: VideoAnalysisReport = pipeline.analyze_video(
-            video_path=str(input_path),
-            output_annotated_path=str(output_path),
-        )
-
-        summary = {
-            "total_frames": report.total_frames,
-            "fps": report.fps,
-            "duration_sec": round(report.duration_sec, 2),
-            "primary_strike_type": report.primary_strike_type.value,
-            "avg_knee_flexion_left": round(report.avg_metrics.knee_flexion_left_deg, 1) if report.avg_metrics.knee_flexion_left_deg else None,
-            "avg_knee_flexion_right": round(report.avg_metrics.knee_flexion_right_deg, 1) if report.avg_metrics.knee_flexion_right_deg else None,
-            "avg_trunk_lean": round(report.avg_metrics.trunk_lean_deg, 1) if report.avg_metrics.trunk_lean_deg else None,
-        }
-        feedback = {
-            "risk_level": report.feedback.risk_level.value,
-            "flags": report.feedback.flags,
-            "recommendations": report.feedback.recommendations,
-        }
-        ml_features = report.metadata.get("ml_features", {})
-        response = {
-            "analysis_id": analysis_id,
-            "video_id": analysis_id,
-            "annotated_video_url": f"/api/analyses/{analysis_id}/video",
-            "report_download_url": f"/api/analyses/{analysis_id}/report",
-            "summary": summary,
-            "feedback": feedback,
-            "ml_features": ml_features,
-        }
-        report_path.write_text(json.dumps(response, indent=2), encoding="utf-8")
-
-        with db() as conn:
+@app.put("/api/profile")
+def update_runner_profile(
+    measurements: RunnerMeasurements, user: dict[str, str] = Depends(current_user)
+) -> RunnerProfile:
+    height, weight = measurements.height_cm, measurements.weight_kg
+    with db() as conn:
+        if height is None and weight is None:
+            conn.execute("DELETE FROM runner_profiles WHERE user_id = ?", (user["id"],))
+        else:
             conn.execute(
                 """
-                INSERT INTO analyses
-                (id, user_id, filename, created_at, source_type, summary_json, feedback_json, video_path, report_path)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO runner_profiles (user_id, height_cm, weight_kg) VALUES (?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET height_cm = excluded.height_cm, weight_kg = excluded.weight_kg
                 """,
-                (
-                    analysis_id,
-                    user["id"],
-                    Path(file.filename).name,
-                    int(time.time()),
-                    "upload",
-                    json.dumps(summary),
-                    json.dumps(feedback),
-                    str(output_path),
-                    str(report_path),
-                ),
+                (user["id"], height, weight),
             )
+    return runner_profile(height, weight)
 
-        return response
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {e}") from e
-    finally:
-        if input_path.exists():
-            try:
-                os.remove(input_path)
-            except OSError:
-                pass
+
+@app.post("/api/analyze-frame")
+def analyze_frame_endpoint(payload: FrameAnalysisRequest) -> dict[str, Any]:
+    result = pose_analysis_frame_endpoint(payload)
+    metrics = result["metrics"]
+    left, right = metrics["left_knee_angle"], metrics["right_knee_angle"]
+    return {
+        **result,
+        "timestamp_sec": metrics["timestamp"],
+        "primary_strike": "unknown",
+        "metrics": {
+            **metrics,
+            "knee_flexion_left": 180 - left if left is not None else None,
+            "knee_flexion_right": 180 - right if right is not None else None,
+        },
+    }
+
+
+@app.post("/api/analyze-video", response_model=AnalysisResponse, response_model_exclude_unset=True)
+def analyze_video_endpoint(
+    file: UploadFile = File(...),
+    camera_view: str = Form("unknown"),
+    facing_direction: str = Form("unknown"),
+    enhancement_filter: str = Form("none"),
+    enhancement_strength: float = Form(1.0),
+    enhancement_strengths: str = Form("{}"),
+    source_type: Literal["upload", "camera"] = Form("upload"),
+    progress_id: UUID | None = Form(None),
+    user: dict[str, str] = Depends(current_user),
+) -> dict[str, Any]:
+    return analyze_upload(file, camera_view, facing_direction, enhancement_filter,
+                          enhancement_strength, enhancement_strengths, progress_id, user, source_type)
+
 
 
 @app.get("/api/analyses")
@@ -401,6 +419,10 @@ def list_analyses(user: dict[str, str] = Depends(current_user)) -> list[dict[str
             "feedback": json.loads(row["feedback_json"]),
             "annotated_video_url": f"/api/analyses/{row['id']}/video",
             "report_download_url": f"/api/analyses/{row['id']}/report",
+            "export_download_url": (
+                f"/api/analyses/{row['id']}/artifacts/measurements"
+                if json.loads(row["summary_json"]).get("analysis_status") else None
+            ),
         }
         for row in rows
     ]
@@ -418,10 +440,25 @@ def get_owned_analysis(analysis_id: str, user: dict[str, str]) -> sqlite3.Row:
 
 
 @app.get("/api/analyses/{analysis_id}/video")
-def get_analysis_video(analysis_id: str, user: dict[str, str] = Depends(current_user)):
-    row = get_owned_analysis(analysis_id, user)
+def get_analysis_video(
+    analysis_id: str, authorization: str | None = Header(None),
+    expires: int | None = None, access: str | None = None,
+):
+    if access and expires and expires >= time.time() and hmac.compare_digest(
+        access.encode(), playback_token(analysis_id, expires).encode()
+    ):
+        with db() as conn:
+            row = conn.execute("SELECT video_path FROM analyses WHERE id = ?", (analysis_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Analysis not found")
+    else:
+        row = get_owned_analysis(analysis_id, current_user(authorization))
+    return analysis_video_response(analysis_id, row)
+
+
+def analysis_video_response(analysis_id, row):
     video_path = Path(row["video_path"])
-    if not video_path.exists():
+    if not video_path.is_file():
         raise HTTPException(status_code=404, detail="Processed video not found")
     return FileResponse(
         path=video_path,
@@ -442,81 +479,177 @@ def get_analysis_report(analysis_id: str, user: dict[str, str] = Depends(current
 
 @app.get("/api/video/{video_id}")
 def get_processed_video(video_id: str, user: dict[str, str] = Depends(current_user)):
-    return get_analysis_video(video_id, user)
+    return analysis_video_response(video_id, get_owned_analysis(video_id, user))
 
 
 # ---------------------------------------------------------------------------
-# MediaPipe Pose Analysis Endpoints (separate from YOLO pipeline)
-# ---------------------------------------------------------------------------
+@app.get("/api/analysis-progress/{progress_id}")
+def analysis_progress(progress_id: UUID):
+    with _progress_lock:
+        status = _progress.get(progress_id)
+    return status[1] if status else {"stage": "uploading"}
 
-@app.post("/api/pose-analysis")
-async def pose_analysis_endpoint(
+
+def playback_token(analysis_id: str, expiry: int) -> str:
+    message = f"playback:{analysis_id}:{expiry}".encode()
+    return hmac.new(get_secret(), message, hashlib.sha256).hexdigest()
+
+
+def analyze_upload(file, camera_view, facing_direction, enhancement_filter,
+                   enhancement_strength, enhancement_strengths, progress_id, user=None, source_type="upload"):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No video file provided.")
+    try:
+        strengths = json.loads(enhancement_strengths)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=400, detail="Invalid enhancement intensity values.") from exc
+    if not isinstance(strengths, dict):
+        raise HTTPException(status_code=400, detail="Per-filter intensity values must be an object.")
+    analysis_id = str(uuid.uuid4())
+    directory = MEDIA_DIR / user["id"] / analysis_id if user else POSE_MEDIA_DIR / analysis_id
+    filename = Path(file.filename).name
+    input_path = directory / f"source_{filename}"
+    output_path = directory / "annotated.mp4"
+    report_path = directory / "report.json"
+    export_path = directory / "measurements.zip"
+    temporal_path = directory / "temporal_windows.csv"
+
+    def progress(stage, processed, total):
+        if progress_id is None:
+            return
+        with _progress_lock:
+            _progress[progress_id] = (time.monotonic(), {
+                "stage": stage, "processed_frames": processed, "reported_frames": total,
+            })
+
+    if file.size is not None and file.size > 150 * 1024**2:
+        raise HTTPException(status_code=413, detail="Video uploads are limited to 150 MB.")
+    if not _analysis_slots.acquire(blocking=False):
+        raise HTTPException(status_code=503, detail="Analysis workers are busy. Try again when a slot is available.")
+    if progress_id is not None:
+        with _progress_lock:
+            for key, (updated, status) in list(_progress.items()):
+                if status["stage"] in {"complete", "failed"} and time.monotonic() - updated > 300:
+                    del _progress[key]
+    finished = False
+    try:
+        progress("validating_video", None, None)
+        directory.mkdir(parents=True)
+        with input_path.open("wb") as handle:
+            shutil.copyfileobj(file.file, handle)
+        result = analyze_pose_video_file(
+            input_path=input_path, output_path=output_path, temporal_csv_path=temporal_path, export_path=export_path,
+            camera_view=camera_view, facing_direction=facing_direction, enhancement_filter=enhancement_filter,
+            enhancement_strength=enhancement_strength, enhancement_strengths=strengths, progress=progress,
+            analysis_id=analysis_id,
+        )
+        base = f"/api/analyses/{analysis_id}"
+        if user:
+            expiry = int(time.time()) + 3600
+            stable_video_url = f"{base}/video"
+            video_url = f"{stable_video_url}?expires={expiry}&access={playback_token(analysis_id, expiry)}"
+            temporal_url = f"{base}/artifacts/windows"
+            export_url = f"{base}/artifacts/measurements"
+            report_url = f"{base}/report"
+        else:
+            video_url = stable_video_url = f"/api/pose-video/{analysis_id}"
+            temporal_url = f"/api/pose-temporal-csv/{analysis_id}"
+            export_url = f"/api/pose-export/{analysis_id}"
+            report_url = f"/api/pose-report/{analysis_id}"
+        summary = summary_to_dict(result.summary)
+        summary.update(total_frames=result.summary.frames_processed, fps=result.fps)
+        structured = result.report or {}
+        if structured:
+            summary.update(duration_sec=structured["video_metadata"]["duration_sec"],
+                           camera_view=structured["camera_view"]["value"],
+                           analysis_status=structured["analysis_status"],
+                           valid_cycle_count=structured["gait_cycles"]["count"])
+        feedback = {"observations": summary["observations"]}
+        temporal = result.temporal_analysis.to_dict() if result.temporal_analysis else None
+        if temporal and len(temporal["windows"]) > 60:
+            temporal["windows"] = temporal["windows"][:60]
+            temporal["windows_preview"] = True
+        response = {
+            **structured, "analysis_id": analysis_id, "video_id": analysis_id, "video_url": video_url,
+            "annotated_video_url": video_url, "temporal_csv_url": temporal_url,
+            "report_download_url": report_url, "metrics": summary, "summary": summary, "feedback": feedback,
+            "observations": summary["observations"], "temporal_analysis": temporal,
+            "quality_info": result.quality_info,
+            "output_artifacts": {"overlay_video": video_url, "report": report_url, "measurements": export_url,
+                                 "temporal_windows": temporal_url},
+        }
+        saved = {**response, "video_url": stable_video_url, "annotated_video_url": stable_video_url,
+                 "output_artifacts": {**response["output_artifacts"], "overlay_video": stable_video_url}}
+        report_path.write_text(json.dumps(saved, allow_nan=False, indent=2), encoding="utf-8")
+        if user:
+            with db() as conn:
+                conn.execute(
+                    """INSERT INTO analyses
+                    (id, user_id, filename, created_at, source_type, summary_json, feedback_json, video_path, report_path)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (analysis_id, user["id"], filename, int(time.time()), source_type, json.dumps(summary),
+                     json.dumps(feedback), str(output_path), str(report_path)),
+                )
+        finished = True
+        progress("complete", None, None)
+        return response
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (OSError, RuntimeError, cv2.error) as exc:
+        raise HTTPException(status_code=500, detail="The server could not process or render the video.") from exc
+    finally:
+        _analysis_slots.release()
+        input_path.unlink(missing_ok=True)
+        if not finished:
+            progress("failed", None, None)
+            shutil.rmtree(directory, ignore_errors=True)
+
+
+@app.post("/api/pose-analysis", response_model=AnalysisResponse, response_model_exclude_unset=True)
+def pose_analysis_endpoint(
     file: UploadFile = File(...),
     camera_view: str = Form("unknown"),
+    facing_direction: str = Form("unknown"),
     enhancement_filter: str = Form("none"),
     enhancement_strength: float = Form(1.0),
     enhancement_strengths: str = Form("{}"),
+    progress_id: UUID | None = Form(None),
 ) -> dict[str, Any]:
-    """Run MediaPipe-based running-form analysis on an uploaded video.
+    """Compatibility endpoint for standalone MediaPipe clients."""
+    return analyze_upload(file, camera_view, facing_direction, enhancement_filter, enhancement_strength,
+                          enhancement_strengths, progress_id)
 
-    Returns summary metrics, observations, and a URL to the annotated video.
-    This is independent of the existing YOLO pipeline.
-    """
-    if not file.filename:
-        raise HTTPException(status_code=400, detail="No file provided")
 
-    analysis_id = str(uuid.uuid4())
-    pose_dir = POSE_MEDIA_DIR / analysis_id
-    pose_dir.mkdir(parents=True, exist_ok=True)
-    input_path = pose_dir / f"source_{Path(file.filename).name}"
-    output_path = pose_dir / "annotated.mp4"
+@app.get("/api/analyses/{analysis_id}/artifacts/{artifact}")
+def get_owned_artifact(analysis_id: str, artifact: Literal["measurements", "windows"],
+                       user: dict[str, str] = Depends(current_user)):
+    record = get_owned_analysis(analysis_id, user)
+    return artifact_response(Path(record["report_path"]).parent, artifact)
 
-    try:
-        with open(input_path, "wb") as f:
-            shutil.copyfileobj(file.file, f)
 
-        temporal_csv_path = pose_dir / "temporal_windows.csv"
-        try:
-            parsed_strengths = json.loads(enhancement_strengths)
-        except json.JSONDecodeError as exc:
-            raise HTTPException(status_code=400, detail="Invalid per-filter intensity values") from exc
-        if not isinstance(parsed_strengths, dict):
-            raise HTTPException(status_code=400, detail="Per-filter intensity values must be an object")
+@app.get("/api/pose-export/{analysis_id}")
+def get_pose_export(analysis_id: UUID):
+    return artifact_response(POSE_MEDIA_DIR / str(analysis_id), "measurements")
 
-        result = analyze_pose_video_file(
-            input_path=str(input_path),
-            output_path=str(output_path),
-            temporal_csv_path=str(temporal_csv_path),
-            camera_view=camera_view,
-            enhancement_filter=enhancement_filter,
-            enhancement_strength=enhancement_strength,
-            enhancement_strengths=parsed_strengths,
-        )
 
-        summary = summary_to_dict(result.summary)
-        video_url = f"/api/pose-video/{analysis_id}"
-        temporal_csv_url = f"/api/pose-temporal-csv/{analysis_id}"
-        temporal_dict = result.temporal_analysis.to_dict() if result.temporal_analysis else None
-        return {
-            "analysis_id": analysis_id,
-            "video_id": analysis_id,
-            "video_url": video_url,
-            "annotated_video_url": video_url,
-            "temporal_csv_url": temporal_csv_url,
-            "metrics": summary,
-            "observations": summary.get("observations", []),
-            "summary": summary,
-            "temporal_analysis": temporal_dict,
-            "quality_info": result.quality_info,
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Pose analysis failed: {e}") from e
-    finally:
-        if input_path.exists():
-            try:
-                os.remove(input_path)
-            except OSError:
-                pass
+@app.get("/api/pose-report/{analysis_id}")
+def get_pose_report(analysis_id: UUID):
+    path = POSE_MEDIA_DIR / str(analysis_id) / "report.json"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Report not found")
+    return FileResponse(path, media_type="application/json", filename="runform_report.json")
+
+
+def artifact_response(directory, artifact):
+    name, media_type = {
+        "measurements": ("measurements.zip", "application/zip"),
+        "windows": ("temporal_windows.csv", "text/csv"),
+    }[artifact]
+    path = directory / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Artifact not found")
+    return FileResponse(path, media_type=media_type, filename=f"runform_{name}")
+
 
 
 @app.get("/api/pose-video/{analysis_id}")
@@ -598,14 +731,13 @@ def pose_enhance_preview_endpoint(payload: EnhancePreviewRequest) -> dict[str, A
         if frame is None:
             raise HTTPException(status_code=400, detail="Invalid image data")
 
-        init_metrics = compute_frame_quality(frame)
-        enhanced = enhance_frame(
-            frame,
-            filter_type=payload.filter_type,
-            strength=payload.strength,
-            strengths=payload.strengths,
+        config = ImageQualityConfig()
+        init_metrics = assess_frame(frame, config)
+        filters = payload.filter_type if isinstance(payload.filter_type, list) else payload.filter_type.split(",")
+        enhanced, _ = prepare_frame(
+            frame, init_metrics, filters, payload.strength, payload.strengths or {}, config,
         )
-        enh_metrics = compute_frame_quality(enhanced)
+        enh_metrics = assess_frame(enhanced, config)
 
         enhanced_b64 = encode_frame_as_data_url(enhanced)
 

@@ -37,17 +37,18 @@ def calculate_angle(
     b = np.array(_xy(point_b), dtype=float)
     c = np.array(_xy(point_c), dtype=float)
 
-    ba = a - b
-    bc = c - b
-    norm_ba = float(np.linalg.norm(ba))
-    norm_bc = float(np.linalg.norm(bc))
+    angle = projected_angles(a, b, c, min_segment_length).item()
+    return angle if math.isfinite(angle) else None
 
-    if norm_ba <= min_segment_length or norm_bc <= min_segment_length:
-        return None
 
-    cosine = float(np.dot(ba, bc) / (norm_ba * norm_bc))
-    cosine = max(-1.0, min(1.0, cosine))
-    return float(math.degrees(math.acos(cosine)))
+def projected_angles(a, b, c, min_segment_length):
+    """Pixel-space dot-product angles for a single measurement or a trajectory."""
+    ba, bc = a - b, c - b
+    first, second = np.linalg.norm(ba, axis=-1), np.linalg.norm(bc, axis=-1)
+    valid = np.isfinite(first + second) & (first > min_segment_length) & (second > min_segment_length)
+    dot = np.sum(ba * bc, axis=-1)
+    cosine = np.divide(dot, first * second, out=np.full_like(dot, np.nan), where=valid)
+    return np.degrees(np.arccos(np.clip(cosine, -1, 1)))
 
 
 def _pixel_point(result: PoseResult, name: str, min_visibility: float) -> tuple[float, float] | None:

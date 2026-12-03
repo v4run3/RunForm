@@ -7,16 +7,15 @@ import {
   Download,
   Sparkles,
   Activity,
-  CheckCircle2,
   AlertTriangle,
   Info,
   SwitchCamera,
   RefreshCw,
-  Clock,
-  TrendingUp,
 } from 'lucide-react';
 
-const API_BASE = '';
+import PoseAnalysisResults, { AnalysisProgress, CameraViewControls } from './PoseAnalysisResults';
+import LivePosePreview from './LivePosePreview';
+import { downloadArtifact, uploadAnalysis } from '../utils/analysis';
 
 /**
  * Determine the best supported recording MIME type in the current browser.
@@ -72,7 +71,7 @@ const getAnnotatedDownloadFilename = (date = new Date()) => {
   return `RunForm_Annotated_${yyyy}${MM}${dd}_${hh}${mm}${ss}.mp4`;
 };
 
-export default function LiveCameraView() {
+export default function LiveCameraView({ token, onSaved }) {
   // State machine: 'IDLE' | 'RECORDING' | 'RECORDED' | 'ANALYZING' | 'RESULTS'
   const [status, setStatus] = useState('IDLE');
   const [facingMode, setFacingMode] = useState('environment'); // 'environment' (rear) | 'user' (front)
@@ -86,6 +85,9 @@ export default function LiveCameraView() {
   const [videoError, setVideoError] = useState(null);
   const [downloading, setDownloading] = useState(false);
 
+  const [progress, setProgress] = useState(null);
+  const [view, setView] = useState('unknown');
+  const [direction, setDirection] = useState('unknown');
   const videoPreviewRef = useRef(null);
   const streamRef = useRef(null);
   const mediaRecorderRef = useRef(null);
@@ -358,18 +360,11 @@ export default function LiveCameraView() {
     formData.append('file', recordedBlob, filename);
 
     try {
-      const res = await fetch(`${API_BASE}/api/pose-analysis`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || `Server error during analysis: ${res.statusText}`);
-      }
-
-      const data = await res.json();
-      setAnalysisResult(data);
+      formData.append('camera_view', view);
+      formData.append('facing_direction', direction);
+      formData.append('source_type', 'camera');
+      setAnalysisResult(await uploadAnalysis(formData, token, setProgress));
+      onSaved?.();
       setStatus('RESULTS');
     } catch (err) {
       setError(err.message || 'Could not analyze recording. Make sure the backend server is running.');
@@ -391,25 +386,7 @@ export default function LiveCameraView() {
     setError(null);
 
     try {
-      const res = await fetch(`${API_BASE}${videoUrl}`);
-      if (!res.ok) {
-        throw new Error(`Failed to fetch video file (${res.status} ${res.statusText})`);
-      }
-      const blob = await res.blob();
-      const downloadBlobUrl = URL.createObjectURL(blob);
-
-      const filename = getAnnotatedDownloadFilename();
-
-      const a = document.createElement('a');
-      a.href = downloadBlobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-
-      setTimeout(() => {
-        URL.revokeObjectURL(downloadBlobUrl);
-      }, 2000);
+      await downloadArtifact(videoUrl, token, getAnnotatedDownloadFilename());
     } catch (err) {
       setError(`Download failed: ${err.message}`);
     } finally {
@@ -423,10 +400,6 @@ export default function LiveCameraView() {
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // Metrics extraction for RESULTS view
-  const summary = analysisResult?.summary || analysisResult?.metrics;
-  const detectionPct =
-    summary?.detection_rate != null ? (summary.detection_rate * 100).toFixed(0) : null;
   const annotatedVideoUrl = analysisResult?.video_url || analysisResult?.annotated_video_url;
 
   return (
@@ -681,15 +654,17 @@ export default function LiveCameraView() {
                     }}
                   >
                     <RefreshCw size={36} color="var(--accent-cyan)" style={{ animation: 'spin 1s linear infinite' }} />
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Analyzing Running Form...</h3>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', maxWidth: '380px', lineHeight: 1.5 }}>
-                      MediaPipe Pose is evaluating joint angles, knee asymmetry, and trunk kinematics.
-                    </p>
+                    <AnalysisProgress progress={progress} />
                   </div>
                 )}
               </div>
             )}
           </div>
+
+          {status !== 'ANALYZING' && (
+            <CameraViewControls view={view} setView={setView} direction={direction} setDirection={setDirection} />
+          )}
+          {cameraActive && <LivePosePreview videoRef={videoPreviewRef} view={view} direction={direction} />}
 
           {/* Prominent Action Controls Bar */}
           <div
@@ -924,354 +899,13 @@ export default function LiveCameraView() {
                 }
                 style={{ width: '100%', height: 'auto', maxHeight: '70vh', objectFit: 'contain' }}
               >
-                <source src={`${API_BASE}${annotatedVideoUrl}`} type="video/mp4" />
+                <source src={annotatedVideoUrl} type="video/mp4" />
                 Annotated video could not be played.
               </video>
             </div>
           </div>
 
-          {/* Running Form Metrics Cards */}
-          {summary && (
-            <div>
-              <h3
-                style={{
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
-              >
-                <Activity color="var(--accent-cyan)" size={19} /> Running Form Metrics
-              </h3>
-
-              <div className="metrics-grid">
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Pose detection</span>
-                  <div
-                    className="metric-value"
-                    style={{
-                      color:
-                        detectionPct != null && Number(detectionPct) >= 60
-                          ? 'var(--accent-emerald)'
-                          : 'var(--accent-amber)',
-                    }}
-                  >
-                    {detectionPct != null ? `${detectionPct}%` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">
-                    {summary.pose_detected_frames} / {summary.frames_processed} frames
-                  </span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Left knee</span>
-                  <div className="metric-value">
-                    {summary.average_left_knee_angle != null ? `${summary.average_left_knee_angle}°` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 155-165°</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Right knee</span>
-                  <div className="metric-value">
-                    {summary.average_right_knee_angle != null ? `${summary.average_right_knee_angle}°` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 155-165°</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Knee difference</span>
-                  <div
-                    className="metric-value"
-                    style={{
-                      color:
-                        summary.average_knee_asymmetry != null && summary.average_knee_asymmetry < 10
-                          ? 'var(--accent-emerald)'
-                          : 'var(--accent-amber)',
-                    }}
-                  >
-                    {summary.average_knee_asymmetry != null ? `${summary.average_knee_asymmetry}°` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Left/right asymmetry</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Left hip</span>
-                  <div className="metric-value">
-                    {summary.average_left_hip_angle != null ? `${summary.average_left_hip_angle}°` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Average angle</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Right hip</span>
-                  <div className="metric-value">
-                    {summary.average_right_hip_angle != null ? `${summary.average_right_hip_angle}°` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Average angle</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Trunk lean</span>
-                  <div className="metric-value">
-                    {summary.average_trunk_lean != null ? `${summary.average_trunk_lean}°` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 5-12°</span>
-                </div>
-              </div>
-
-              {/* Form Observations */}
-              {summary.observations && summary.observations.length > 0 && (
-                <div className="glass-panel" style={{ padding: '16px', marginTop: '14px' }}>
-                  <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '14px' }}>Observations</h4>
-                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {summary.observations.map((obs, idx) => (
-                      <li
-                        key={idx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: '10px',
-                          fontSize: '0.88rem',
-                          lineHeight: 1.45,
-                        }}
-                      >
-                        <CheckCircle2
-                          size={16}
-                          color="var(--accent-emerald)"
-                          style={{ flexShrink: 0, marginTop: '2px' }}
-                        />
-                        {obs}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Milestone 1: Temporal Movement Analysis */}
-              {analysisResult?.temporal_analysis && (
-                <div className="glass-panel" style={{ padding: '16px', marginTop: '14px' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '10px',
-                      marginBottom: '14px',
-                    }}
-                  >
-                    <div>
-                      <h4
-                        style={{
-                          fontSize: '1rem',
-                          fontWeight: 700,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                      >
-                        <TrendingUp size={18} color="var(--accent-cyan)" />
-                        Temporal Movement Analysis (Milestone 1)
-                      </h4>
-                      <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '3px' }}>
-                        Multi-frame movement kinematics & window-based feature extraction for ML training
-                      </p>
-                    </div>
-                    {analysisResult.temporal_csv_url && (
-                      <a
-                        href={`${API_BASE}${analysisResult.temporal_csv_url}`}
-                        download={`runform_temporal_${analysisResult.analysis_id}.csv`}
-                        className="nav-tab-btn"
-                        style={{
-                          textDecoration: 'none',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          fontSize: '0.8rem',
-                          padding: '6px 12px',
-                        }}
-                      >
-                        <Download size={14} />
-                        Export Windows CSV
-                      </a>
-                    )}
-                  </div>
-
-                  {/* Temporal Highlights Cards */}
-                  {analysisResult.temporal_analysis.video_features && (
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                        gap: '10px',
-                        marginBottom: '16px',
-                      }}
-                    >
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Left Knee ROM</span>
-                        <div className="metric-value">
-                          {analysisResult.temporal_analysis.video_features.knee_left_rom != null
-                            ? `${analysisResult.temporal_analysis.video_features.knee_left_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{analysisResult.temporal_analysis.video_features.knee_left_std != null
-                            ? `${analysisResult.temporal_analysis.video_features.knee_left_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Right Knee ROM</span>
-                        <div className="metric-value">
-                          {analysisResult.temporal_analysis.video_features.knee_right_rom != null
-                            ? `${analysisResult.temporal_analysis.video_features.knee_right_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{analysisResult.temporal_analysis.video_features.knee_right_std != null
-                            ? `${analysisResult.temporal_analysis.video_features.knee_right_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Left Hip ROM</span>
-                        <div className="metric-value">
-                          {analysisResult.temporal_analysis.video_features.hip_left_rom != null
-                            ? `${analysisResult.temporal_analysis.video_features.hip_left_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{analysisResult.temporal_analysis.video_features.hip_left_std != null
-                            ? `${analysisResult.temporal_analysis.video_features.hip_left_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Right Hip ROM</span>
-                        <div className="metric-value">
-                          {analysisResult.temporal_analysis.video_features.hip_right_rom != null
-                            ? `${analysisResult.temporal_analysis.video_features.hip_right_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{analysisResult.temporal_analysis.video_features.hip_right_std != null
-                            ? `${analysisResult.temporal_analysis.video_features.hip_right_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Trunk Lean ROM</span>
-                        <div className="metric-value">
-                          {analysisResult.temporal_analysis.video_features.trunk_lean_rom != null
-                            ? `${analysisResult.temporal_analysis.video_features.trunk_lean_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{analysisResult.temporal_analysis.video_features.trunk_lean_std != null
-                            ? `${analysisResult.temporal_analysis.video_features.trunk_lean_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Knee Diff Var</span>
-                        <div className="metric-value">
-                          {analysisResult.temporal_analysis.video_features.knee_asymmetry_std != null
-                            ? `±${analysisResult.temporal_analysis.video_features.knee_asymmetry_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">Diff std dev</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Window Breakdown Table */}
-                  {analysisResult.temporal_analysis.windows && analysisResult.temporal_analysis.windows.length > 0 && (
-                    <div style={{ marginTop: '12px' }}>
-                      <div
-                        style={{
-                          fontSize: '0.85rem',
-                          fontWeight: 600,
-                          color: 'var(--text-soft)',
-                          marginBottom: '8px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        <Clock size={14} /> Time Window Breakdown ({analysisResult.temporal_analysis.window_duration_sec}s windows)
-                      </div>
-                      <div style={{ overflowX: 'auto' }}>
-                        <table
-                          style={{
-                            width: '100%',
-                            borderCollapse: 'collapse',
-                            fontSize: '0.8rem',
-                            textAlign: 'left',
-                          }}
-                        >
-                          <thead>
-                            <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-muted)' }}>
-                              <th style={{ padding: '8px 10px' }}>Window</th>
-                              <th style={{ padding: '8px 10px' }}>Time Span</th>
-                              <th style={{ padding: '8px 10px' }}>Valid Frames</th>
-                              <th style={{ padding: '8px 10px' }}>L Knee ROM</th>
-                              <th style={{ padding: '8px 10px' }}>R Knee ROM</th>
-                              <th style={{ padding: '8px 10px' }}>Trunk ROM</th>
-                              <th style={{ padding: '8px 10px' }}>Quality</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {analysisResult.temporal_analysis.windows.map((w) => (
-                              <tr key={w.window_index} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                                <td style={{ padding: '8px 10px', fontWeight: 600 }}>#{w.window_index + 1}</td>
-                                <td style={{ padding: '8px 10px', color: 'var(--text-soft)' }}>
-                                  {w.start_time.toFixed(1)}s – {w.end_time.toFixed(1)}s
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.valid_frames} / {w.total_frames}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.features.knee_left_rom != null ? `${w.features.knee_left_rom.toFixed(1)}°` : '—'}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.features.knee_right_rom != null ? `${w.features.knee_right_rom.toFixed(1)}°` : '—'}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.features.trunk_lean_rom != null ? `${w.features.trunk_lean_rom.toFixed(1)}°` : '—'}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  <span
-                                    style={{
-                                      padding: '2px 8px',
-                                      borderRadius: '4px',
-                                      fontSize: '0.72rem',
-                                      fontWeight: 600,
-                                      background: w.is_reliable ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-                                      color: w.is_reliable ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                                    }}
-                                  >
-                                    {w.is_reliable ? 'Reliable' : 'Low frames'}
-                                  </span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+          <PoseAnalysisResults result={analysisResult} token={token} />
         </div>
       )}
     </div>

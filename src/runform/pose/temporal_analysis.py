@@ -12,6 +12,7 @@ import csv
 import json
 import math
 import statistics
+from bisect import bisect_left, bisect_right
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
@@ -536,14 +537,9 @@ def analyze_temporal_movement(
 
     while curr_start <= max_t:
         curr_end = curr_start + win_sec
-        if curr_end >= max_t:
-            window_frames = [
-                f for f, t in zip(processed_frames, timestamps) if curr_start <= t <= max_t
-            ]
-        else:
-            window_frames = [
-                f for f, t in zip(processed_frames, timestamps) if curr_start <= t < curr_end
-            ]
+        first = bisect_left(timestamps, curr_start)
+        last = bisect_right(timestamps, max_t) if curr_end >= max_t else bisect_left(timestamps, curr_end)
+        window_frames = processed_frames[first:last]
 
         win_features = calculate_temporal_features(
             window_frames,

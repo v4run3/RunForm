@@ -8,7 +8,7 @@ export default function BiomechanicsGuideView() {
         <div>
           <h1>Biomechanics guide</h1>
           <p>
-            RunForm uses video pose points to estimate foot strike, knee angle, trunk lean and risk flags.
+            RunForm uses video pose points to measure projected joint angles and trunk lean. Suitable side views can also support estimated gait timing.
           </p>
         </div>
       </div>
@@ -16,15 +16,15 @@ export default function BiomechanicsGuideView() {
       <div className="grid-2col">
         <div className="glass-panel" style={{ padding: '18px' }}>
           <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={18} color="var(--accent-cyan)" /> Foot strike
+            <Activity size={18} color="var(--accent-cyan)" /> Gait timing
           </h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', lineHeight: 1.6, marginBottom: '12px' }}>
-            The landing pattern is estimated at touchdown from the lower-leg angle.
+            In a suitable side view, foot trajectories can support estimates of initial contact and toe-off.
           </p>
           <ul style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.86rem', lineHeight: 1.5, paddingLeft: '18px' }}>
-            <li><strong>Heel:</strong> can increase knee loading.</li>
-            <li><strong>Midfoot:</strong> often spreads load more evenly.</li>
-            <li><strong>Forefoot:</strong> places more demand on calves and Achilles.</li>
+            <li><strong>Stance</strong> runs from estimated contact to estimated toe-off.</li>
+            <li><strong>Swing</strong> runs from toe-off to the same foot’s next contact.</li>
+            <li><strong>Cadence</strong> uses the interval between successive alternating contacts.</li>
           </ul>
         </div>
 
@@ -33,11 +33,11 @@ export default function BiomechanicsGuideView() {
             <ShieldCheck size={18} color="var(--accent-emerald)" /> Knee angle
           </h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', lineHeight: 1.6, marginBottom: '12px' }}>
-            Knee angle gives a quick signal for stiffness or overstriding at contact.
+            Knee flexion is 180° minus the projected hip–knee–ankle internal angle.
           </p>
           <ul style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.86rem', lineHeight: 1.5, paddingLeft: '18px' }}>
-            <li><strong>155-165 deg:</strong> usually shows better shock absorption.</li>
-            <li><strong>Above 165 deg:</strong> can create extra braking force and impact.</li>
+            <li>Use a side view for flexion and a front or rear view for projected knee alignment.</li>
+            <li>Phase comparisons align each leg’s cycle by that foot’s estimated initial contact.</li>
           </ul>
         </div>
       </div>
@@ -48,21 +48,21 @@ export default function BiomechanicsGuideView() {
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
           <div style={{ padding: '12px', background: 'var(--bg-subtle)', borderRadius: '8px' }}>
-            <strong style={{ fontSize: '0.84rem' }}>VanKeersbilck (2025)</strong>
+            <a href="https://developers.google.com/edge/api/mediapipe/python/mp/tasks/vision/PoseLandmarker">MediaPipe Pose Landmarker</a>
             <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '5px', lineHeight: 1.45 }}>
-              Smartphone video and monocular pose estimation for remote gait review.
+              Pose landmarks and timestamped video inference.
             </p>
           </div>
           <div style={{ padding: '12px', background: 'var(--bg-subtle)', borderRadius: '8px' }}>
-            <strong style={{ fontSize: '0.84rem' }}>Stenum et al. (2024)</strong>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3266867/">Running gait event comparison</a>
             <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '5px', lineHeight: 1.45 }}>
-              Video-based pose estimation across camera perspectives.
+              Research on contact and toe-off estimation during treadmill and overground running.
             </p>
           </div>
           <div style={{ padding: '12px', background: 'var(--bg-subtle)', borderRadius: '8px' }}>
-            <strong style={{ fontSize: '0.84rem' }}>Ceyssens et al. (2026)</strong>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8351929/">FootNet validation study</a>
             <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '5px', lineHeight: 1.45 }}>
-              Running injury prediction using biomechanics and machine learning.
+              Validation of kinematic gait timing against synchronized force data.
             </p>
           </div>
         </div>

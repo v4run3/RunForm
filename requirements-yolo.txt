@@ -1,0 +1,4 @@
+# Optional research backend
+-r requirements.txt
+torch>=2.0
+ultralytics>=8.0

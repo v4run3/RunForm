@@ -4,6 +4,8 @@ Written artifacts that feed directly into the thesis:
 
 | File (planned) | Content | Phase |
 |----------------|---------|-------|
+| [`mediapipe-pipeline.md`](mediapipe-pipeline.md) | Active pipeline, API, feature definitions and evaluation protocol | Implementation |
+| [`project-methods-and-algorithms-report.md`](project-methods-and-algorithms-report.md) | Implemented methods, equations, design tradeoffs, limitations, and thesis validation plan | 0 |
 | `literature-review.md` | Annotated bibliography + model comparison | 1 |
 | `project-log.md` | Fortnightly progress log + research decisions | 0 |
 | synopsis drafts | Prescribed-format synopsis (Dec 2026) | — |

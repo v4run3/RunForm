@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import isfinite
 from typing import Literal
 
 
@@ -15,10 +16,11 @@ class PoseLandmark:
     y: float
     z: float | None = None
     visibility: float = 0.0
+    presence: float | None = None
 
 
 # Camera view types for view-specific measurement handling
-CameraView = Literal["side", "front", "rear", "unknown"]
+CameraView = Literal["side", "front", "rear", "oblique", "unknown"]
 
 
 @dataclass
@@ -31,6 +33,8 @@ class PoseResult:
     image_height: int = 0
     bbox: tuple[float, float, float, float] | None = None
     camera_view: CameraView = "unknown"
+    world_landmarks: list[tuple[float, float, float]] | None = None
+    person_count: int = 1
 
     @property
     def detected(self) -> bool:
@@ -38,7 +42,11 @@ class PoseResult:
 
     def get(self, name: str, min_visibility: float = 0.0) -> PoseLandmark | None:
         landmark = self.landmarks.get(name)
-        if landmark is None or landmark.visibility < min_visibility:
+        if landmark is None or not all(map(isfinite, (landmark.x, landmark.y, landmark.visibility))):
+            return None
+        if not (0 <= landmark.x < 1 and 0 <= landmark.y < 1 and landmark.visibility >= min_visibility):
+            return None
+        if landmark.presence is not None and not min_visibility <= landmark.presence <= 1:
             return None
         return landmark
 

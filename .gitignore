@@ -23,6 +23,10 @@ data/pose_media/
 data/user_media/
 data/videos/
 data/output/
+data/online_clip_tests/inputs/
+data/online_clip_tests/prepared/
+data/online_clip_tests/results/
+data/online_clip_tests/preview-contact-sheet.jpg
 *.db
 *.sqlite
 *.sqlite3

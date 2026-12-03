@@ -7,7 +7,7 @@ name = "runform"
 version = "0.1.0"
 description = "RunForm: Video-Based Running Form Analysis Using Pose Estimation"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Varun Bhonslay" }]
 keywords = [
@@ -15,8 +15,7 @@ keywords = [
     "gait-analysis",
     "sports-computer-vision",
     "running",
-    "yolov8",
-    "injury-prevention",
+    "mediapipe",
 ]
 
 [tool.setuptools.packages.find]

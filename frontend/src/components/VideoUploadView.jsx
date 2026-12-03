@@ -1,23 +1,16 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Upload,
   Play,
   RefreshCw,
   AlertTriangle,
-  CheckCircle2,
-  ShieldAlert,
-  Activity,
-  ChevronRight,
   Info,
-  Sparkles,
-  Layers,
-  Download,
-  Clock,
-  TrendingUp,
-  Wand2,
   Eye,
   BookOpen,
 } from 'lucide-react';
+
+import PoseAnalysisResults, { AnalysisProgress, CameraViewControls } from './PoseAnalysisResults';
+import { uploadAnalysis } from '../utils/analysis';
 
 const API_BASE = '';
 const FILTER_LABELS = {
@@ -28,13 +21,11 @@ const FILTER_LABELS = {
   denoise: 'Denoise',
 };
 
-export default function VideoUploadView({ token, onSaved }) {
+export default function VideoUploadView({ token, onSaved, active = true }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [analysisMode, setAnalysisMode] = useState('mediapipe'); // 'mediapipe' | 'yolo'
   const [analyzing, setAnalyzing] = useState(false);
   const [poseResult, setPoseResult] = useState(null);
-  const [yoloReport, setYoloReport] = useState(null);
   const [error, setError] = useState(null);
   const [videoError, setVideoError] = useState(null);
   const [enhancementFilters, setEnhancementFilters] = useState([]);
@@ -43,7 +34,26 @@ export default function VideoUploadView({ token, onSaved }) {
   const [filterPreviewData, setFilterPreviewData] = useState(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [originalFrameB64, setOriginalFrameB64] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [view, setView] = useState('unknown');
+  const [direction, setDirection] = useState('unknown');
   const videoPlayerRef = useRef(null);
+  const overlayRef = useRef(null);
+  useEffect(() => {
+    if (!active) {
+      videoPlayerRef.current?.pause();
+      overlayRef.current?.pause();
+    }
+  }, [active]);
+  useEffect(() => {
+    if (!analyzing) return;
+    const warnBeforeLeaving = (event) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [analyzing]);
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const handlePreviewEnhancement = async () => {
     if (!videoPlayerRef.current) return;
@@ -86,96 +96,80 @@ export default function VideoUploadView({ token, onSaved }) {
     }
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
+  const selectFile = (file) => {
+    if (analyzing) return;
+    if (file && (!/\.(mp4|mov|webm|avi|mkv|m4v)$/i.test(file.name) || file.size === 0 || file.size > 150 * 1024 ** 2)) {
+      setError('Choose a non-empty MP4, MOV, WEBM, AVI, MKV or M4V video up to 150 MB.');
+      return;
+    }
     if (file) {
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
+      setView('unknown');
+      setDirection('unknown');
       setPoseResult(null);
-      setYoloReport(null);
       setError(null);
       setVideoError(null);
+      setProgress(null);
+      setFilterPreviewData(null);
+      setShowPreviewModal(false);
     }
+  };
+
+  const handleFileChange = (e) => {
+    selectFile(e.target.files?.[0]);
+    e.target.value = '';
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (file && file.type.startsWith('video/')) {
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-      setPoseResult(null);
-      setYoloReport(null);
-      setError(null);
-      setVideoError(null);
-    }
+    selectFile(e.dataTransfer.files?.[0]);
   };
 
   const clearVideo = () => {
     setSelectedFile(null);
     setPreviewUrl(null);
     setPoseResult(null);
-    setYoloReport(null);
     setError(null);
     setVideoError(null);
   };
 
   const handleAnalyze = async () => {
     if (!selectedFile) return;
-
     setAnalyzing(true);
+    setPoseResult(null);
     setError(null);
     setVideoError(null);
 
-    const formData = new FormData();
-    formData.append('file', selectedFile);
-
+    const form = new FormData();
+    form.append('file', selectedFile);
+    form.append('camera_view', view);
+    form.append('facing_direction', direction);
+    form.append('enhancement_filter', enhancementFilters.join(','));
+    form.append('enhancement_strengths', JSON.stringify(enhancementStrengths));
     try {
-      if (analysisMode === 'mediapipe') {
-        formData.append('enhancement_filter', enhancementFilters.join(','));
-        formData.append('enhancement_strengths', JSON.stringify(enhancementStrengths));
-
-        // MediaPipe Pose Running Form Analysis
-        const res = await fetch(`${API_BASE}/api/pose-analysis`, {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.detail || `Server error: ${res.statusText}`);
-        }
-
-        const data = await res.json();
-        setPoseResult(data);
-      } else {
-        // Full YOLO Pipeline Analysis
-        const res = await fetch(`${API_BASE}/api/analyze-video`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.detail || `Server error: ${res.statusText}`);
-        }
-
-        const data = await res.json();
-        setYoloReport(data);
-        onSaved?.();
-      }
+      setPoseResult(await uploadAnalysis(form, token, setProgress));
+      onSaved?.();
     } catch (err) {
-      setError(err.message || 'Could not analyze this video. Make sure the backend is running.');
+      setError(err.message || 'Could not analyze this video.');
     } finally {
       setAnalyzing(false);
     }
   };
 
-  const poseSummary = poseResult?.summary || poseResult?.metrics;
-  const detectionPct =
-    poseSummary?.detection_rate != null ? (poseSummary.detection_rate * 100).toFixed(0) : null;
-  const poseVideoUrl = poseResult?.video_url || poseResult?.annotated_video_url;
+  const poseVideoUrl = poseResult?.video_url;
+  const syncOverlay = (action) => {
+    const source = videoPlayerRef.current;
+    const overlay = overlayRef.current;
+    const metadata = poseResult?.video_metadata;
+    if (!source || !overlay || !metadata || !Number.isFinite(overlay.duration)
+      || metadata.irregular_frame_intervals || metadata.timestamp_fallback_frames > 0) return;
+    if (Math.abs(overlay.currentTime - source.currentTime) > (action === 'seek' ? 0.02 : 0.15)) {
+      overlay.currentTime = Math.min(overlay.duration, source.currentTime);
+    }
+    if (action === 'play') overlay.play().catch(() => {});
+    if (action === 'pause') overlay.pause();
+  };
 
   return (
     <div className="view-container upload-view">
@@ -187,35 +181,14 @@ export default function VideoUploadView({ token, onSaved }) {
         </p>
       </div>
 
-      {/* Analysis Mode Selector */}
       <div className="view-heading">
         <div>
           <h1>Running form analysis</h1>
           <p>
-            Upload a running video to evaluate joint angles, symmetry, and running mechanics.
+            Upload a running video to measure joint angles and review movement over time.
           </p>
         </div>
 
-        <div className="analysis-switch" role="group" aria-label="Analysis mode">
-          <button
-            type="button"
-            className={`nav-tab-btn ${analysisMode === 'mediapipe' ? 'active' : ''}`}
-            onClick={() => setAnalysisMode('mediapipe')}
-            aria-pressed={analysisMode === 'mediapipe'}
-          >
-            <Sparkles size={17} />
-            <span>Running form <small>MediaPipe</small></span>
-          </button>
-          <button
-            type="button"
-            className={`nav-tab-btn ${analysisMode === 'yolo' ? 'active' : ''}`}
-            onClick={() => setAnalysisMode('yolo')}
-            aria-pressed={analysisMode === 'yolo'}
-          >
-            <Layers size={17} />
-            <span>Full gait <small>YOLO</small></span>
-          </button>
-        </div>
       </div>
 
       {!selectedFile && (
@@ -226,7 +199,7 @@ export default function VideoUploadView({ token, onSaved }) {
               className="visually-hidden"
               type="file"
               onChange={handleFileChange}
-              accept="video/*,video/mp4,video/quicktime,video/mov,video/webm,video/avi"
+              accept=".mp4,.mov,.webm,.avi,.mkv,.m4v"
               aria-labelledby="running-video-label"
               aria-describedby="running-video-formats"
             />
@@ -235,7 +208,7 @@ export default function VideoUploadView({ token, onSaved }) {
               <strong id="running-video-label">Upload a running video</strong>
               <span className="upload-drop-hint">Drop a video here or choose a file.</span>
               <span className="btn-primary">Choose video</span>
-              <span className="upload-formats" id="running-video-formats">MP4, MOV or WEBM up to 150 MB</span>
+              <span className="upload-formats" id="running-video-formats">MP4, MOV, WEBM, AVI, MKV or M4V up to 150 MB</span>
             </label>
           </div>
           <aside className="glass-panel capture-tips">
@@ -249,6 +222,8 @@ export default function VideoUploadView({ token, onSaved }) {
           </aside>
         </div>
       )}
+
+      {!selectedFile && error && <p role="alert" className="analysis-warning">{error}</p>}
 
       {selectedFile && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -266,8 +241,7 @@ export default function VideoUploadView({ token, onSaved }) {
                 {selectedFile.name}
               </h3>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: '3px' }}>
-                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB &bull; Mode:{' '}
-                {analysisMode === 'mediapipe' ? 'MediaPipe Pose' : 'YOLOv8 Gait'}
+                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB · MediaPipe Pose
               </p>
             </div>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -283,7 +257,7 @@ export default function VideoUploadView({ token, onSaved }) {
                 ) : (
                   <>
                     <Play size={18} />
-                    {analysisMode === 'mediapipe' ? 'Analyze Form' : 'Review Form'}
+                    Analyze Form
                   </>
                 )}
               </button>
@@ -327,7 +301,8 @@ export default function VideoUploadView({ token, onSaved }) {
           )}
 
           {/* Video Enhancement & Viewpoint Controls Panel */}
-          {analysisMode === 'mediapipe' && (
+          <AnalysisProgress progress={progress} />
+          <CameraViewControls view={view} setView={setView} direction={direction} setDirection={setDirection} disabled={analyzing} />
             <div className="glass-panel enhancement-panel">
               <div className="enhancement-header">
                 <h2>Video processing</h2>
@@ -352,7 +327,7 @@ export default function VideoUploadView({ token, onSaved }) {
                 </button>
               </div>
 
-              <fieldset className="processing-options">
+              <fieldset className="processing-options" disabled={analyzing}>
                   <legend>Enhancements, select any that apply</legend>
                   <div className="filter-chips-grid filter-grid">
                   <button
@@ -369,7 +344,7 @@ export default function VideoUploadView({ token, onSaved }) {
                     className={`enhancement-chip ${enhancementFilters.includes('auto') ? 'active' : ''}`}
                     onClick={() => setEnhancementFilters((filters) => filters.includes('auto') ? filters.filter((filter) => filter !== 'auto') : [...filters.filter((filter) => filter !== 'auto'), 'auto'])}
                     aria-pressed={enhancementFilters.includes('auto')}
-                    title="Adaptive sharpening and lighting"
+                    title="Adjust low exposure or low contrast when detected"
                   >
                     <span className="chip-title">Auto enhance</span>
                   </button>
@@ -378,9 +353,9 @@ export default function VideoUploadView({ token, onSaved }) {
                     className={`enhancement-chip ${enhancementFilters.includes('unblur') ? 'active' : ''}`}
                     onClick={() => setEnhancementFilters((filters) => filters.includes('unblur') ? filters.filter((filter) => filter !== 'unblur') : [...filters.filter((filter) => filter !== 'auto'), 'unblur'])}
                     aria-pressed={enhancementFilters.includes('unblur')}
-                    title="Reduce motion blur and soft focus"
+                    title="Sharpen soft edges"
                   >
-                    <span className="chip-title">Unblur / sharpen</span>
+                    <span className="chip-title">Sharpen</span>
                   </button>
                   <button
                     type="button"
@@ -428,6 +403,7 @@ export default function VideoUploadView({ token, onSaved }) {
                           max="2.0"
                           step="0.1"
                           value={strength}
+                          disabled={analyzing}
                           onChange={(event) => setEnhancementStrengths((values) => ({
                             ...values,
                             [filter]: parseFloat(event.target.value),
@@ -440,8 +416,6 @@ export default function VideoUploadView({ token, onSaved }) {
                 </div>
               )}
             </div>
-          )}
-
           {/* Interactive Before/After Preview Modal */}
           {showPreviewModal && filterPreviewData && (
             <div className="preview-modal-overlay" onClick={() => setShowPreviewModal(false)}>
@@ -506,643 +480,27 @@ export default function VideoUploadView({ token, onSaved }) {
             </div>
           )}
 
-          {/* Videos Grid */}
           <div className="grid-2col">
-            <div className="glass-panel" style={{ padding: '12px' }}>
-              <h4 style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                Original Video
-              </h4>
+            <div className="glass-panel analysis-video-panel">
+              <h4>Original video</h4>
               <div className="video-wrapper">
-                <video ref={videoPlayerRef} src={previewUrl} controls playsInline crossOrigin="anonymous" />
+                <video ref={videoPlayerRef} src={previewUrl} controls playsInline
+                  onError={() => setVideoError('This browser cannot preview the video. You can still try analyzing it, or choose an MP4 video for browser playback.')}
+                  onPlay={() => syncOverlay('play')} onPause={() => syncOverlay('pause')}
+                  onSeeked={() => syncOverlay('seek')} onTimeUpdate={() => syncOverlay('time')} />
               </div>
             </div>
-
-            <div className="glass-panel" style={{ padding: '12px' }}>
-              <h4 style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                Skeleton Overlay
-              </h4>
+            <div className="glass-panel analysis-video-panel">
+              <h4>Skeleton overlay</h4>
               <div className="video-wrapper">
-                {analysisMode === 'mediapipe' && poseResult && poseVideoUrl ? (
-                  <video
-                    key={poseVideoUrl}
-                    controls
-                    autoPlay
-                    loop
-                    playsInline
-                    onError={() =>
-                      setVideoError('Annotated video could not be played. Check the generated video codec/format.')
-                    }
-                  >
-                    <source src={`${API_BASE}${poseVideoUrl}`} type="video/mp4" />
-                    Annotated video could not be played. Check the generated video codec/format.
-                  </video>
-                ) : analysisMode === 'yolo' && yoloReport ? (
-                  <video
-                    key={yoloReport.annotated_video_url}
-                    controls
-                    autoPlay
-                    loop
-                    playsInline
-                    onError={() =>
-                      setVideoError('Annotated video could not be played. Check the generated video codec/format.')
-                    }
-                  >
-                    <source src={`${API_BASE}${yoloReport.annotated_video_url}`} type="video/mp4" />
-                    Annotated video could not be played. Check the generated video codec/format.
-                  </video>
-                ) : (
-                  <div className="analysis-placeholder">
-                    {analyzing
-                      ? 'Processing video & generating skeleton overlay...'
-                      : 'Click "Analyze Form" to generate the skeleton overlay.'}
-                  </div>
-                )}
+                {poseVideoUrl ? (
+                  <video ref={overlayRef} key={poseVideoUrl} src={poseVideoUrl} controls playsInline
+                    onError={() => setVideoError('The annotated video could not be played.')} />
+                ) : <div className="analysis-placeholder">The overlay will appear after analysis.</div>}
               </div>
             </div>
           </div>
-
-          {/* MediaPipe Running Form Metrics & Observations */}
-          {analysisMode === 'mediapipe' && poseSummary && (
-            <div>
-              <h3
-                style={{
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
-              >
-                <Activity color="var(--accent-cyan)" size={19} /> Running Form Metrics
-              </h3>
-
-              {/* Quality Enhancement Summary Badge */}
-              {poseResult?.quality_info?.applied && (
-                <div
-                  className="glass-panel"
-                  style={{
-                    padding: '12px 16px',
-                    marginBottom: '16px',
-                    borderLeft: '3px solid var(--accent-cyan)',
-                    background: 'rgba(56, 189, 248, 0.06)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Wand2 size={18} color="var(--accent-cyan)" />
-                    <div>
-                      <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                        Quality Filter Active: {String(poseResult.quality_info.enhancement_filter).toUpperCase()} ({poseResult.quality_info.enhancement_strength}x)
-                      </div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        Raw blur score: {poseResult.quality_info.initial_blur_score} &bull; Enhanced sharpness score: {poseResult.quality_info.enhanced_blur_score}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '999px',
-                        background: 'rgba(52, 211, 153, 0.15)',
-                        color: 'var(--accent-emerald)',
-                        fontSize: '0.78rem',
-                        fontWeight: 700,
-                      }}
-                    >
-                      +{poseResult.quality_info.sharpness_improvement_pct}% Sharpness
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              <div className="metrics-grid">
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Pose detection</span>
-                  <div
-                    className="metric-value"
-                    style={{
-                      color:
-                        detectionPct >= 60 ? 'var(--accent-emerald)' : 'var(--accent-amber)',
-                    }}
-                  >
-                    {detectionPct != null ? `${detectionPct}%` : 'N/A'}
-                  </div>
-                  <span className="metric-sub">
-                    {poseSummary.pose_detected_frames} / {poseSummary.frames_processed} frames
-                  </span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Left knee</span>
-                  <div className="metric-value">
-                    {poseSummary.average_left_knee_angle != null
-                      ? `${poseSummary.average_left_knee_angle}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 155-165°</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Right knee</span>
-                  <div className="metric-value">
-                    {poseSummary.average_right_knee_angle != null
-                      ? `${poseSummary.average_right_knee_angle}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 155-165°</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Knee difference</span>
-                  <div
-                    className="metric-value"
-                    style={{
-                      color:
-                        poseSummary.average_knee_asymmetry != null &&
-                        poseSummary.average_knee_asymmetry < 10
-                          ? 'var(--accent-emerald)'
-                          : 'var(--accent-amber)',
-                    }}
-                  >
-                    {poseSummary.average_knee_asymmetry != null
-                      ? `${poseSummary.average_knee_asymmetry}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Left/right asymmetry</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Left hip</span>
-                  <div className="metric-value">
-                    {poseSummary.average_left_hip_angle != null
-                      ? `${poseSummary.average_left_hip_angle}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Average angle</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Right hip</span>
-                  <div className="metric-value">
-                    {poseSummary.average_right_hip_angle != null
-                      ? `${poseSummary.average_right_hip_angle}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Average angle</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Trunk lean</span>
-                  <div className="metric-value">
-                    {poseSummary.average_trunk_lean != null
-                      ? `${poseSummary.average_trunk_lean}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 5-12°</span>
-                </div>
-              </div>
-
-              {/* Form Observations */}
-              {poseSummary.observations && poseSummary.observations.length > 0 && (
-                <div className="glass-panel" style={{ padding: '16px', marginTop: '12px' }}>
-                  <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '14px' }}>
-                    Observations
-                  </h4>
-                  <ul
-                    style={{
-                      listStyle: 'none',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '10px',
-                    }}
-                  >
-                    {poseSummary.observations.map((obs, idx) => (
-                      <li
-                        key={idx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: '10px',
-                          fontSize: '0.88rem',
-                          lineHeight: 1.45,
-                        }}
-                      >
-                        <CheckCircle2
-                          size={16}
-                          color="var(--accent-emerald)"
-                          style={{ flexShrink: 0, marginTop: '2px' }}
-                        />
-                        {obs}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Milestone 1: Temporal Movement Analysis */}
-              {poseResult?.temporal_analysis && (
-                <div className="glass-panel" style={{ padding: '16px', marginTop: '14px' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '10px',
-                      marginBottom: '14px',
-                    }}
-                  >
-                    <div>
-                      <h4
-                        style={{
-                          fontSize: '1rem',
-                          fontWeight: 700,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                      >
-                        <TrendingUp size={18} color="var(--accent-cyan)" />
-                        Temporal Movement Analysis (Milestone 1)
-                      </h4>
-                      <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '3px' }}>
-                        Multi-frame movement kinematics & window-based feature extraction for ML training
-                      </p>
-                    </div>
-                    {poseResult.temporal_csv_url && (
-                      <a
-                        href={`${API_BASE}${poseResult.temporal_csv_url}`}
-                        download={`runform_temporal_${poseResult.analysis_id}.csv`}
-                        className="nav-tab-btn"
-                        style={{
-                          textDecoration: 'none',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          fontSize: '0.8rem',
-                          padding: '6px 12px',
-                        }}
-                      >
-                        <Download size={14} />
-                        Export Windows CSV
-                      </a>
-                    )}
-                  </div>
-
-                  {/* Temporal Highlights Cards */}
-                  {poseResult.temporal_analysis.video_features && (
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                        gap: '10px',
-                        marginBottom: '16px',
-                      }}
-                    >
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Left Knee ROM</span>
-                        <div className="metric-value">
-                          {poseResult.temporal_analysis.video_features.knee_left_rom != null
-                            ? `${poseResult.temporal_analysis.video_features.knee_left_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{poseResult.temporal_analysis.video_features.knee_left_std != null
-                            ? `${poseResult.temporal_analysis.video_features.knee_left_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Right Knee ROM</span>
-                        <div className="metric-value">
-                          {poseResult.temporal_analysis.video_features.knee_right_rom != null
-                            ? `${poseResult.temporal_analysis.video_features.knee_right_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{poseResult.temporal_analysis.video_features.knee_right_std != null
-                            ? `${poseResult.temporal_analysis.video_features.knee_right_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Left Hip ROM</span>
-                        <div className="metric-value">
-                          {poseResult.temporal_analysis.video_features.hip_left_rom != null
-                            ? `${poseResult.temporal_analysis.video_features.hip_left_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{poseResult.temporal_analysis.video_features.hip_left_std != null
-                            ? `${poseResult.temporal_analysis.video_features.hip_left_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Right Hip ROM</span>
-                        <div className="metric-value">
-                          {poseResult.temporal_analysis.video_features.hip_right_rom != null
-                            ? `${poseResult.temporal_analysis.video_features.hip_right_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{poseResult.temporal_analysis.video_features.hip_right_std != null
-                            ? `${poseResult.temporal_analysis.video_features.hip_right_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Trunk Lean ROM</span>
-                        <div className="metric-value">
-                          {poseResult.temporal_analysis.video_features.trunk_lean_rom != null
-                            ? `${poseResult.temporal_analysis.video_features.trunk_lean_rom.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">
-                          SD: ±{poseResult.temporal_analysis.video_features.trunk_lean_std != null
-                            ? `${poseResult.temporal_analysis.video_features.trunk_lean_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </span>
-                      </div>
-
-                      <div className="glass-panel metric-card">
-                        <span className="metric-label">Knee Diff Var</span>
-                        <div className="metric-value">
-                          {poseResult.temporal_analysis.video_features.knee_asymmetry_std != null
-                            ? `±${poseResult.temporal_analysis.video_features.knee_asymmetry_std.toFixed(1)}°`
-                            : 'N/A'}
-                        </div>
-                        <span className="metric-sub">Diff std dev</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Window Breakdown Table */}
-                  {poseResult.temporal_analysis.windows && poseResult.temporal_analysis.windows.length > 0 && (
-                    <div style={{ marginTop: '12px' }}>
-                      <div
-                        style={{
-                          fontSize: '0.85rem',
-                          fontWeight: 600,
-                          color: 'var(--text-soft)',
-                          marginBottom: '8px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        <Clock size={14} /> Time Window Breakdown ({poseResult.temporal_analysis.window_duration_sec}s windows)
-                      </div>
-                      <div style={{ overflowX: 'auto' }}>
-                        <table
-                          style={{
-                            width: '100%',
-                            borderCollapse: 'collapse',
-                            fontSize: '0.8rem',
-                            textAlign: 'left',
-                          }}
-                        >
-                          <thead>
-                            <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-muted)' }}>
-                              <th style={{ padding: '8px 10px' }}>Window</th>
-                              <th style={{ padding: '8px 10px' }}>Time Span</th>
-                              <th style={{ padding: '8px 10px' }}>Valid Frames</th>
-                              <th style={{ padding: '8px 10px' }}>L Knee ROM</th>
-                              <th style={{ padding: '8px 10px' }}>R Knee ROM</th>
-                              <th style={{ padding: '8px 10px' }}>Trunk ROM</th>
-                              <th style={{ padding: '8px 10px' }}>Quality</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {poseResult.temporal_analysis.windows.map((w) => (
-                              <tr key={w.window_index} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                                <td style={{ padding: '8px 10px', fontWeight: 600 }}>#{w.window_index + 1}</td>
-                                <td style={{ padding: '8px 10px', color: 'var(--text-soft)' }}>
-                                  {w.start_time.toFixed(1)}s – {w.end_time.toFixed(1)}s
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.valid_frames} / {w.total_frames}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.features.knee_left_rom != null ? `${w.features.knee_left_rom.toFixed(1)}°` : '—'}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.features.knee_right_rom != null ? `${w.features.knee_right_rom.toFixed(1)}°` : '—'}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  {w.features.trunk_lean_rom != null ? `${w.features.trunk_lean_rom.toFixed(1)}°` : '—'}
-                                </td>
-                                <td style={{ padding: '8px 10px' }}>
-                                  <span
-                                    style={{
-                                      padding: '2px 8px',
-                                      borderRadius: '4px',
-                                      fontSize: '0.72rem',
-                                      fontWeight: 600,
-                                      background: w.is_reliable ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-                                      color: w.is_reliable ? 'var(--accent-emerald)' : 'var(--accent-rose)',
-                                    }}
-                                  >
-                                    {w.is_reliable ? 'Reliable' : 'Low frames'}
-                                  </span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* YOLO Gait Summary */}
-          {analysisMode === 'yolo' && yoloReport && (
-            <div>
-              <h3
-                style={{
-                  fontSize: '1.05rem',
-                  fontWeight: 700,
-                  marginBottom: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
-              >
-                <Activity color="var(--accent-cyan)" size={19} /> YOLO Gait Summary
-              </h3>
-
-              <div className="metrics-grid">
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Foot strike</span>
-                  <div
-                    className="metric-value"
-                    style={{
-                      color: 'var(--accent-cyan)',
-                      fontSize: '1.18rem',
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {yoloReport.summary.primary_strike_type.replace('_', ' ')}
-                  </div>
-                  <span className="metric-sub">At first contact</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Left knee</span>
-                  <div className="metric-value">
-                    {yoloReport.summary.avg_knee_flexion_left
-                      ? `${yoloReport.summary.avg_knee_flexion_left}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 155-165°</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Right knee</span>
-                  <div className="metric-value">
-                    {yoloReport.summary.avg_knee_flexion_right
-                      ? `${yoloReport.summary.avg_knee_flexion_right}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 155-165°</span>
-                </div>
-
-                <div className="glass-panel metric-card">
-                  <span className="metric-label">Trunk lean</span>
-                  <div className="metric-value">
-                    {yoloReport.summary.avg_trunk_lean
-                      ? `${yoloReport.summary.avg_trunk_lean}°`
-                      : 'N/A'}
-                  </div>
-                  <span className="metric-sub">Target: 5-12°</span>
-                </div>
-              </div>
-
-              <div className="glass-panel" style={{ padding: '16px', marginTop: '12px' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: '14px',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                  }}
-                >
-                  <h4 style={{ fontSize: '1rem', fontWeight: 700 }}>Risk Assessment</h4>
-                  <span className={`risk-badge ${yoloReport.feedback.risk_level}`}>
-                    {yoloReport.feedback.risk_level === 'low' && <CheckCircle2 size={14} />}
-                    {yoloReport.feedback.risk_level === 'moderate' && <AlertTriangle size={14} />}
-                    {yoloReport.feedback.risk_level === 'high' && <ShieldAlert size={14} />}
-                    {yoloReport.feedback.risk_level}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-                    gap: '16px',
-                  }}
-                >
-                  <div>
-                    <h5
-                      style={{
-                        fontSize: '0.76rem',
-                        color: 'var(--text-soft)',
-                        textTransform: 'uppercase',
-                        marginBottom: '10px',
-                      }}
-                    >
-                      Observations
-                    </h5>
-                    <ul
-                      style={{
-                        listStyle: 'none',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                      }}
-                    >
-                      {yoloReport.feedback.flags.map((flag, idx) => (
-                        <li
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '8px',
-                            fontSize: '0.88rem',
-                            lineHeight: 1.45,
-                          }}
-                        >
-                          <ChevronRight
-                            size={15}
-                            color="var(--text-soft)"
-                            style={{ flexShrink: 0, marginTop: '2px' }}
-                          />
-                          {flag}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h5
-                      style={{
-                        fontSize: '0.76rem',
-                        color: 'var(--text-soft)',
-                        textTransform: 'uppercase',
-                        marginBottom: '10px',
-                      }}
-                    >
-                      Coaching Tips
-                    </h5>
-                    <ul
-                      style={{
-                        listStyle: 'none',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                      }}
-                    >
-                      {yoloReport.feedback.recommendations.map((rec, idx) => (
-                        <li
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '8px',
-                            fontSize: '0.88rem',
-                            lineHeight: 1.45,
-                          }}
-                        >
-                          <ChevronRight
-                            size={15}
-                            color="var(--text-soft)"
-                            style={{ flexShrink: 0, marginTop: '2px' }}
-                          />
-                          {rec}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          <PoseAnalysisResults result={poseResult} token={token} />
         </div>
       )}
     </div>

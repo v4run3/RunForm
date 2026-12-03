@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import './App.css';
-import { UploadCloud, Camera, BookOpen, Footprints, History, LogOut, Home } from 'lucide-react';
+import { UploadCloud, Camera, BookOpen, Footprints, History, LogOut, Home, User } from 'lucide-react';
 import VideoUploadView from './components/VideoUploadView';
 import LiveCameraView from './components/LiveCameraView';
 import BiomechanicsGuideView from './components/BiomechanicsGuideView';
 import AnalysisHistoryView from './components/AnalysisHistoryView';
 import LandingPage from './components/LandingPage';
+import RunnerProfileView from './components/RunnerProfileView';
 import { getStoredSession, saveSession, clearSession } from './utils/authStorage';
 
 const workspaceTabs = [
@@ -13,6 +14,7 @@ const workspaceTabs = [
   { id: 'camera', label: 'Camera', icon: Camera },
   { id: 'history', label: 'History', icon: History },
   { id: 'guide', label: 'Guide', icon: BookOpen },
+  { id: 'profile', label: 'Profile', icon: User },
 ];
 
 export default function App() {
@@ -99,17 +101,21 @@ export default function App() {
       </header>
 
       <main className="workspace-main">
-        {activeTab === 'upload' && (
+        <div hidden={activeTab !== 'upload'}>
           <VideoUploadView
+            active={activeTab === 'upload'}
             token={session.token}
             onSaved={() => setHistoryRefreshKey((key) => key + 1)}
           />
+        </div>
+        {activeTab === 'camera' && (
+          <LiveCameraView token={session.token} onSaved={() => setHistoryRefreshKey((key) => key + 1)} />
         )}
-        {activeTab === 'camera' && <LiveCameraView />}
         {activeTab === 'history' && (
           <AnalysisHistoryView token={session.token} refreshKey={historyRefreshKey} />
         )}
         {activeTab === 'guide' && <BiomechanicsGuideView />}
+        {activeTab === 'profile' && <RunnerProfileView session={session} />}
       </main>
     </div>
   );

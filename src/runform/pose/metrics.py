@@ -235,19 +235,10 @@ def _average(values: list[float | None]) -> float | None:
 
 
 def build_observations(summary: RunningFormSummary) -> list[str]:
-    """Create simple non-medical observations from summary metrics."""
+    """Describe basic coverage for callers of the frame summary utility."""
     observations: list[str] = []
     if summary.detection_rate < 0.6:
         observations.append("Pose visibility was low; results may be less reliable.")
-    if (
-        summary.average_knee_asymmetry is not None
-        and summary.average_knee_asymmetry >= 10.0
-    ):
-        observations.append("Noticeable left/right knee-angle difference detected.")
-    if summary.average_trunk_lean is not None and abs(summary.average_trunk_lean) >= 15.0:
-        observations.append("Increased trunk lean detected.")
-    if not observations:
-        observations.append("No major form deviation detected by the current basic rules.")
     return observations
 
 

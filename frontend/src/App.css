@@ -450,6 +450,13 @@
 .view-container table th { background: var(--bg-subtle); }
 
 .history-list { display: grid; gap: 10px; }
+.history-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: 18px; }
+.history-toolbar label { display: grid; gap: 6px; color: var(--text-muted); }
+.history-toolbar input, .history-toolbar select { padding: 10px; border-radius: 6px; border: 1px solid var(--border-control); background: var(--bg-card); color: var(--text-main); font: inherit; max-width: 100%; }
+.history-toolbar p { color: var(--text-muted); padding-bottom: 10px; }
+.saved-review { margin-bottom: 24px; min-width: 0; }
+.saved-review h2 { overflow-wrap: anywhere; }
+.saved-review-video { width: 100%; max-height: 480px; background: #000; border-radius: 10px; margin-bottom: 16px; }
 
 .history-item {
   display: flex;
@@ -640,6 +647,14 @@
 }
 
 .password-toggle-btn:hover { background: var(--bg-subtle); }
+
+.runner-profile { max-width: 640px; padding: clamp(16px, 4vw, 28px); }
+.runner-profile h2 { margin-bottom: 8px; }
+.runner-profile p { color: var(--text-muted); overflow-wrap: anywhere; }
+.runner-profile-bmi { display: grid; gap: 4px; padding: 12px; border-radius: 9px; background: var(--bg-subtle); }
+.runner-profile-bmi dt { font-weight: 650; }
+.runner-profile-bmi dd { color: var(--text-muted); }
+.runner-profile-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 .checkbox-label {
   display: inline-flex;
@@ -929,7 +944,7 @@
     position: fixed;
     inset: auto 0 0;
     z-index: 25;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 3px;
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     border-top: 1px solid var(--border-card);
@@ -995,3 +1010,28 @@
 @media (max-width: 380px) {
   .brand-text p { display: none; }
 }
+.pose-results { display: grid; gap: 16px; }
+.analysis-report, .analysis-video-panel, .signal-chart { padding: 16px; }
+.analysis-report h2 { display: flex; gap: 8px; align-items: center; font-size: 1.1rem; margin-bottom: 10px; }
+.analysis-report p, .analysis-report li { color: var(--text-muted); margin-block: 6px; }
+.analysis-report ul { padding-left: 1.35rem; }
+.analysis-report details { margin-top: 10px; }
+.analysis-report .analysis-warning { color: var(--accent-amber); }
+.analysis-report .history-actions { margin-top: 12px; }
+.analysis-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 12px; margin: 12px 0; }
+.analysis-summary dt, .analysis-video-panel h4 { color: var(--text-muted); font-size: .82rem; }
+.analysis-summary dd { font-weight: 600; }
+.analysis-video-panel h4 { margin-bottom: 8px; }
+.analysis-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+.analysis-controls label { display: grid; gap: 4px; color: var(--text-muted); font-size: .85rem; }
+.analysis-controls select { font: inherit; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--border-control); border-radius: 6px; padding: 8px; }
+.analysis-progress { color: var(--accent-cyan); font-weight: 600; }
+.analysis-table { overflow: auto; }
+.analysis-table table { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: left; }
+.analysis-table th, .analysis-table td { border-bottom: 1px solid var(--border-card); padding: 9px 8px; }
+.analysis-table td { color: var(--text-muted); }
+.analysis-charts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); }
+.signal-chart figcaption { font-weight: 600; }
+.signal-chart svg { width: 100%; display: block; }
+.signal-chart text { fill: var(--text-muted); font-size: 12px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--text-muted); font-size: .78rem; }

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 from urllib.error import URLError
 from urllib.request import urlretrieve
@@ -30,6 +32,8 @@ class MediaPipePoseDetector:
         smooth_landmarks: bool = True,
         static_image_mode: bool = False,
         model_path: str | Path | None = None,
+        video_mode: bool = False,
+        num_poses: int = 1,
     ) -> None:
         self.min_detection_confidence = min_detection_confidence
         self.min_tracking_confidence = min_tracking_confidence
@@ -37,6 +41,10 @@ class MediaPipePoseDetector:
         self.smooth_landmarks = smooth_landmarks
         self.static_image_mode = static_image_mode
         self.model_path = Path(model_path) if model_path is not None else DEFAULT_TASK_MODEL_PATH
+        self.video_mode = video_mode
+        self.num_poses = num_poses
+        self._last_timestamp_ms = -1
+        self.model_information: dict[str, Any] = {}
         self._pose: Any = None
         self._mp: Any = None
         self._backend = ""
@@ -47,13 +55,18 @@ class MediaPipePoseDetector:
 
         self.model_path.parent.mkdir(parents=True, exist_ok=True)
         print(f"Downloading MediaPipe pose model to {self.model_path} ...")
+        with NamedTemporaryFile(dir=self.model_path.parent, delete=False) as temporary:
+            download = Path(temporary.name)
         try:
-            urlretrieve(DEFAULT_TASK_MODEL_URL, self.model_path)
+            urlretrieve(DEFAULT_TASK_MODEL_URL, download)
+            download.replace(self.model_path)
         except (OSError, URLError) as exc:
             raise RuntimeError(
                 "Could not download the MediaPipe pose model. "
                 f"Download it manually from {DEFAULT_TASK_MODEL_URL} and save it as {self.model_path}."
             ) from exc
+        finally:
+            download.unlink(missing_ok=True)
         return self.model_path
 
     def _ensure_model(self) -> None:
@@ -67,7 +80,8 @@ class MediaPipePoseDetector:
             ) from exc
 
         self._mp = mp
-        if hasattr(mp, "solutions") and hasattr(mp.solutions, "pose"):
+        self.model_information = {"name": "MediaPipe Pose", "version": mp.__version__}
+        if not self.video_mode and hasattr(mp, "solutions") and hasattr(mp.solutions, "pose"):
             self._backend = "solutions"
             self._pose = mp.solutions.pose.Pose(
                 static_image_mode=self.static_image_mode,
@@ -77,6 +91,7 @@ class MediaPipePoseDetector:
                 min_detection_confidence=self.min_detection_confidence,
                 min_tracking_confidence=self.min_tracking_confidence,
             )
+            self.model_information.update(api="solutions", model_complexity=self.model_complexity)
             return
 
         if not hasattr(mp, "tasks") or not hasattr(mp.tasks, "vision"):
@@ -87,14 +102,23 @@ class MediaPipePoseDetector:
         base_options = mp.tasks.BaseOptions(model_asset_path=str(model_path))
         options = mp.tasks.vision.PoseLandmarkerOptions(
             base_options=base_options,
-            running_mode=mp.tasks.vision.RunningMode.IMAGE,
-            num_poses=1,
+            running_mode=(
+                mp.tasks.vision.RunningMode.VIDEO if self.video_mode else mp.tasks.vision.RunningMode.IMAGE
+            ),
+            num_poses=self.num_poses,
             min_pose_detection_confidence=self.min_detection_confidence,
             min_pose_presence_confidence=self.min_detection_confidence,
             min_tracking_confidence=self.min_tracking_confidence,
             output_segmentation_masks=False,
         )
         self._pose = mp.tasks.vision.PoseLandmarker.create_from_options(options)
+        self._last_timestamp_ms = -1
+        self.model_information.update(
+            api="tasks_video" if self.video_mode else "tasks_image",
+            model=model_path.name,
+            model_sha256=hashlib.sha256(model_path.read_bytes()).hexdigest(),
+            max_poses=self.num_poses,
+        )
 
     def _build_result(
         self,
@@ -110,18 +134,20 @@ class MediaPipePoseDetector:
             if index >= len(POSE_LANDMARK_NAMES):
                 continue
             name = POSE_LANDMARK_NAMES[index]
-            visibility = float(getattr(raw_landmark, "visibility", 0.0))
-            presence = float(getattr(raw_landmark, "presence", visibility))
-            confidence = max(visibility, presence)
+            visibility = float(getattr(raw_landmark, "visibility", None) or 0.0)
+            presence = getattr(raw_landmark, "presence", None)
+            if self._backend == "solutions" and not raw_landmark.HasField("presence"):
+                presence = None
             landmark = PoseLandmark(
                 name=name,
                 x=float(raw_landmark.x),
                 y=float(raw_landmark.y),
                 z=float(getattr(raw_landmark, "z", 0.0)),
-                visibility=confidence,
+                visibility=visibility,
+                presence=float(presence) if presence is not None else None,
             )
             landmarks[name] = landmark
-            if confidence >= 0.2:
+            if visibility >= 0.2 and np.isfinite([landmark.x, landmark.y]).all():
                 xs.append(float(raw_landmark.x))
                 ys.append(float(raw_landmark.y))
 
@@ -149,7 +175,7 @@ class MediaPipePoseDetector:
             bbox=bbox,
         )
 
-    def detect(self, frame_bgr: np.ndarray) -> PoseResult | None:
+    def detect(self, frame_bgr: np.ndarray, timestamp_sec: float | None = None) -> PoseResult | None:
         """Detect one person's pose in a BGR OpenCV frame."""
         if frame_bgr is None or frame_bgr.size == 0:
             return None
@@ -163,13 +189,27 @@ class MediaPipePoseDetector:
             results = self._pose.process(frame_rgb)
             if not results.pose_landmarks:
                 return None
-            return self._build_result(results.pose_landmarks.landmark, image_width, image_height)
+            result = self._build_result(results.pose_landmarks.landmark, image_width, image_height)
+            if result and results.pose_world_landmarks:
+                result.world_landmarks = [(p.x, p.y, p.z) for p in results.pose_world_landmarks.landmark]
+            return result
 
         image = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=frame_rgb)
-        results = self._pose.detect(image)
+        if self.video_mode:
+            if timestamp_sec is None:
+                raise ValueError("Video pose inference requires a timestamp")
+            self._last_timestamp_ms = max(round(timestamp_sec * 1000), self._last_timestamp_ms + 1)
+            results = self._pose.detect_for_video(image, self._last_timestamp_ms)
+        else:
+            results = self._pose.detect(image)
         if not results.pose_landmarks:
             return None
-        return self._build_result(results.pose_landmarks[0], image_width, image_height)
+        result = self._build_result(results.pose_landmarks[0], image_width, image_height)
+        if result:
+            result.person_count = len(results.pose_landmarks)
+            if results.pose_world_landmarks:
+                result.world_landmarks = [(p.x, p.y, p.z) for p in results.pose_world_landmarks[0]]
+        return result
 
     def close(self) -> None:
         if self._pose is not None:
