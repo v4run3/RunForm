@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, Download } from 'lucide-react';
+import { Activity, AlertTriangle, Download } from 'lucide-react';
 import { downloadArtifact, stageLabels } from '../utils/analysis';
 
 const format = (value, digits = 1) => value == null ? 'Not available' : value.toFixed(digits);
@@ -101,6 +101,25 @@ function SignalChart({ title, series, xmax, unit = '°', xUnit = 's', markers = 
   );
 }
 
+function MultiplePeopleNotice({ quality, framesAnalyzed }) {
+  const count = quality.multiple_person_frames;
+  const blocked = quality.multiple_people_blocked_measurements;
+  if (!count) return null;
+  return (
+    <section className="glass-panel runner-notice" aria-label="Multiple people detected">
+      <AlertTriangle size={20} aria-hidden="true" />
+      <div>
+        <h2>Multiple people detected</h2>
+        <p>Two or more people were detected in {count.toLocaleString()} of {framesAnalyzed.toLocaleString()} analyzed frames.</p>
+        <p>{blocked
+          ? 'RunForm withheld joint angles and gait estimates because it could not reliably follow one runner.'
+          : 'RunForm excluded the affected frames from measurements.'}</p>
+        <p>Trim the video to a section with only one person, crop out bystanders while keeping the runner’s whole body in view, or record a new clip.</p>
+      </div>
+    </section>
+  );
+}
+
 export default function PoseAnalysisResults({ result, token }) {
   const [downloadError, setDownloadError] = useState(null);
   if (!result?.biomechanical_metrics) return null;
@@ -113,6 +132,7 @@ export default function PoseAnalysisResults({ result, token }) {
   const ts = result.time_series;
   const wave = result.gait_cycles.normalized_knee_flexion;
   const events = result.gait_events.preview;
+  const warnings = result.warnings.map((warning) => <p className="analysis-warning" key={warning}>{warning}</p>);
   const source = (key, label, index = 0) => ({ points: ts[key], label, color: colors[index] });
   const pair = (metric) => [source(`left_${metric}`, 'Left'), source(`right_${metric}`, 'Right', 1)];
   const save = async (artifact, suffix) => {
@@ -125,6 +145,7 @@ export default function PoseAnalysisResults({ result, token }) {
   };
   return (
     <div className="pose-results">
+      <MultiplePeopleNotice quality={quality} framesAnalyzed={processing.frames_analyzed} />
       <section className="glass-panel analysis-report">
         <h2><Activity size={19} /> Analysis summary</h2>
         <p>{statusLabels[result.analysis_status]}</p>
@@ -143,7 +164,7 @@ export default function PoseAnalysisResults({ result, token }) {
           <div><dt>Frames enhanced</dt><dd>{quality.enhanced_frames}</dd></div>
           <div><dt>Analysis time</dt><dd>{format(result.processing_time.total_seconds)} s</dd></div>
         </dl>
-        {result.warnings.map((warning) => <p className="analysis-warning" key={warning}>{warning}</p>)}
+        {quality.multiple_person_frames > 0 ? <details><summary>Video warnings</summary>{warnings}</details> : warnings}
         <div className="history-actions">
           <button type="button" onClick={() => save('report', 'json')}><Download size={15} /> Report JSON</button>
           <button type="button" onClick={() => save('measurements', 'zip')}><Download size={15} /> Full measurements</button>

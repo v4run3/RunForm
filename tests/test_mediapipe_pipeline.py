@@ -25,6 +25,8 @@ from runform.pose.gait import (
     normalize_cycle,
     phase_comparison,
 )
+from runform.pose.offline import DecodedClip
+from runform.pose.service import analyze_pose_video_file
 from runform.pose.signals import (
     INDEX,
     SignalConfig,
@@ -171,6 +173,50 @@ def test_selective_adaptive_enhancement():
     dark = frame // 6
     output, names = prepare_frame(dark, assess_frame(dark, cfg), ["auto"], 1, {}, cfg)
     assert names == ["low_light"] and output.mean() > dark.mean()
+
+
+@pytest.mark.parametrize("crowded_frames, blocked", [(2, False), (3, True)])
+def test_bystander_frames_and_clip_rejection_are_reported_separately(tmp_path, monkeypatch, crowded_frames, blocked):
+    source = tmp_path / "synthetic.mp4"
+    source.write_bytes(b"placeholder for decoded fixture")
+    frame_count = 40
+    raw = np.full((frame_count, 33, 8), np.nan)
+    for joint, point in {
+        "left_shoulder": (.6, .25), "right_shoulder": (.4, .25),
+        "left_hip": (.6, .5), "right_hip": (.4, .5),
+        "left_elbow": (.6, .4), "left_wrist": (.72, .4),
+    }.items():
+        raw[:, INDEX[joint], :5] = (*point, 0, .99, .99)
+    people = np.ones(frame_count, dtype=int)
+    people[15:15 + crowded_frames] = 2
+    clip = DecodedClip(
+        timestamps=np.arange(frame_count) / 30,
+        raw=raw,
+        people=people,
+        dimensions=np.tile([320, 240], (frame_count, 1)),
+        image_quality=np.tile([100, 30, 150], (frame_count, 1)),
+        filters=[""] * frame_count,
+        metadata={"fps": 30},
+        model={},
+        warnings=[],
+    )
+    monkeypatch.setattr("runform.pose.service.ensure_supported_input_video", lambda path: (path, False))
+    monkeypatch.setattr("runform.pose.service.extract_clip", lambda *_: clip)
+
+    report = analyze_pose_video_file(source).report
+    quality = report["quality_assessment"]
+    elbow = report["biomechanical_metrics"]["left_elbow_angle"]
+    assert quality["multiple_person_frames"] == crowded_frames
+    assert quality["multiple_people_blocked_measurements"] is blocked
+    if blocked:
+        assert report["analysis_status"] == "insufficient_data"
+        assert all(metric["value"] is None for metric in report["biomechanical_metrics"].values())
+        assert report["temporal_metrics"]["cadence_spm"] is None
+        assert "Multiple people" in report["temporal_metrics"]["unavailable_reason"]
+    else:
+        assert report["analysis_status"] == "measurements_only"
+        assert elbow["value"] == pytest.approx(90)
+        assert elbow["valid_sample_count"] == frame_count - crowded_frames
 
 
 @pytest.fixture

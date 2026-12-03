@@ -222,7 +222,8 @@ def analyze_pose_video_file(
         pixels, observed, rejected = validate_trajectory(raw, clip.dimensions, t, people, cfg)
         ambiguous = int(np.count_nonzero(people > 1))
         identity_breaks = int(np.count_nonzero(rejected.all(axis=1)))
-        unsafe_track = ambiguous >= max(3, 0.05 * total) or identity_breaks > max(2, 0.01 * total)
+        multiple_people_blocked_measurements = ambiguous >= max(3, 0.05 * total)
+        unsafe_track = multiple_people_blocked_measurements or identity_breaks > max(2, 0.01 * total)
         if ambiguous:
             clip.warnings.append(f"Excluded {ambiguous} frames where MediaPipe detected multiple people.")
         if identity_breaks:
@@ -246,16 +247,20 @@ def analyze_pose_video_file(
         features, reasons = extract_features(measured, camera["value"], direction["value"], cfg)
         raw_features, _ = extract_features(np.where(observed[..., None], pixels, np.nan),
                                            camera["value"], direction["value"], cfg)
-        if camera["changed"] or unsafe_track:
-            reason = "A stable view of one runner could not be established."
-            reasons = dict.fromkeys(features, reason)
+        track_issue = None
+        if multiple_people_blocked_measurements:
+            track_issue = "Multiple people were detected too often to measure one runner reliably."
+        elif camera["changed"] or unsafe_track:
+            track_issue = "A stable view of one runner could not be established."
+        if track_issue:
+            reasons = dict.fromkeys(features, track_issue)
         metrics = summarize_features(features, reasons, cfg)
         notify("analyzing_gait_cycles", None, None)
         timing, cycles, events, comparison, waveforms = analyze_gait(
             measured, t, features, camera["value"], direction["value"], gait_config,
         )
-        if unsafe_track or camera["changed"]:
-            timing["unavailable_reason"] = "A stable view of one runner could not be established."
+        if track_issue:
+            timing["unavailable_reason"] = track_issue
         notify("generating_observations", None, None)
         observations = observations_for(metrics, timing, comparison)
         frames = compatibility_frames(t, raw, people, features, raw_features)
@@ -291,6 +296,7 @@ def analyze_pose_video_file(
             "valid_pose_coverage": valid_pose / total,
             "interpolated_frame_count": int(np.count_nonzero(interpolated.any(axis=1))),
             "multiple_person_frames": ambiguous,
+            "multiple_people_blocked_measurements": multiple_people_blocked_measurements,
             "tracking_discontinuities": identity_breaks,
             "low_light_fraction": float(np.mean(brightness < image_cfg.low_light)),
             "high_brightness_fraction": float(np.mean(brightness > image_cfg.bright)),

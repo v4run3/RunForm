@@ -52,8 +52,9 @@ export default function LivePosePreview({ videoRef, view, direction }) {
   ].filter(([, value]) => value != null);
   return (
     <div className="analysis-progress">
-      <p>Live landmark coverage {Math.round(sample.landmark_coverage * 100)}% over the past 2 seconds
-        {sample.multiple_people && ' · Multiple people detected'}
+      <p>Live landmark coverage {Math.round(sample.landmark_coverage * 100)}% over the past 2 seconds</p>
+      <p className="live-runner-warning" role="status">
+        {sample.multiple_people && 'Multiple people detected. Reframe the camera so only the runner is visible.'}
       </p>
       {readings.length > 0 && <p>{readings.map(([name, value]) => `${name} ${value.toFixed(1)}°`).join(' · ')}</p>}
     </div>

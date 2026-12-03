@@ -1017,6 +1017,11 @@
 .analysis-report ul { padding-left: 1.35rem; }
 .analysis-report details { margin-top: 10px; }
 .analysis-report .analysis-warning { color: var(--accent-amber); }
+.runner-notice { display: flex; gap: 12px; padding: 16px; border-inline-start: 3px solid var(--accent-amber); }
+.runner-notice > svg { flex-shrink: 0; color: var(--accent-amber); }
+.runner-notice h2 { font-size: 1rem; }
+.runner-notice p { margin-top: 6px; color: var(--text-muted); }
+.live-runner-warning { color: var(--accent-amber); }
 .analysis-report .history-actions { margin-top: 12px; }
 .analysis-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 12px; margin: 12px 0; }
 .analysis-summary dt, .analysis-video-panel h4 { color: var(--text-muted); font-size: .82rem; }

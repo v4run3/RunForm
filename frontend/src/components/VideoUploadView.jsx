@@ -185,7 +185,7 @@ export default function VideoUploadView({ token, onSaved, active = true }) {
         <div>
           <h1>Running form analysis</h1>
           <p>
-            Upload a running video to measure joint angles and review movement over time.
+            Upload a video of one runner to measure joint angles and review movement over time.
           </p>
         </div>
 
@@ -217,6 +217,7 @@ export default function VideoUploadView({ token, onSaved, active = true }) {
             <ul>
               <li>Film from the side.</li>
               <li>Keep the runner in frame from head to toe.</li>
+              <li>Choose a clip with only one person in frame.</li>
               <li>Use a steady camera and good lighting.</li>
             </ul>
           </aside>
