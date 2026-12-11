@@ -47,6 +47,10 @@ MediaPipe Pose Landmarker Lite runs on CPU in sequential VIDEO mode, with one in
 
 A landmark needs a finite in-bounds coordinate and visibility and available presence at or above the configured minimum of 0.5. Short out-and-back jumps are rejected using torso-relative limits with a timestamp term. Abrupt pelvis jumps are flagged as possible tracking breaks. When two people are detected, the frame is withheld. Frequent multi-person frames or repeated track discontinuities withhold clip-level measurements. Small or occluded people may be missed by the detector. Frames with at least three validated shoulder and hip landmarks count as valid pose frames. Individual measurements have their own landmark requirements.
 
+The pelvis jump check compares the displacement of the same visible hip across consecutive frames. It averages the two displacement vectors when both hips are visible in both frames. This avoids treating a change in which hip is visible as runner motion. In a confirmed side view, facing direction can use a same-side shoulder-to-hip length to scale the nose-to-ear displacement when the bilateral torso is partly occluded.
+
+In a front or rear view, if the clip establishes a consistent left/right ordering for both shoulders and hips, contradictory torso frames are excluded before smoothing. The ordering is inferred from the clip, so a horizontally mirrored video can still establish a consistent order. The report counts these exclusions separately from abrupt tracking jumps and multi-person frames.
+
 The camera heuristic divides the average projected shoulder and hip widths by projected midline torso length. Narrow profiles vote side, intermediate ratios vote oblique, and broad frames vote front or rear from the projected left/right torso ordering. A default 70% agreement among classified frames and sufficient total evidence are required. Persistent shifts in broad torso ordering or between clear frontal and side segments flag a view change. Side-facing direction uses signed nose-to-ear displacement over usable frames. Selected view and facing overrides, evidence counts and automatic agreement are reported. Agreement is a heuristic. Mirroring, unusual proportions, arm/torso rotation and viewing geometry can alter it.
 
 ### Smoothing
@@ -88,6 +92,8 @@ Knee curves are resampled to 101 equally spaced phase percentages only when the 
 ### Reliability and observations
 
 Coverage is valid measurement frames divided by all analyzed frames. Five samples are required to publish an aggregate. At 80% or higher, labels indicate high coverage; other available measurements receive limited coverage. Unsupported views and missing evidence carry explicit reasons. Confidence, detection and coverage are diagnostics and do not quantify biomechanical accuracy. The active observations state values from high-coverage metrics, accepted gait estimates or within-runner comparisons. No reference ranges are applied.
+
+The `posture_review` report field gives view-specific review cues for trunk lean when a measurement has high coverage and the valid samples span at least one second. The timestamp points to a valid sample closest to the clip median. Knee comparison guidance requires accepted phase-aligned cycles on both sides. When a cue cannot be supported, the report can suggest a better recording angle or framing. The cues ask the runner to verify a pattern in the footage and compare a repeat at the same pace.
 
 ## API and data provenance
 

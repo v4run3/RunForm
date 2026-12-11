@@ -52,6 +52,62 @@ def observations_for(metrics, timing, comparison):
     return observations
 
 
+def posture_review_for(report, features, timestamps):
+    """Give one review action per supported posture finding."""
+    view = report["camera_view"]
+    metrics = report["biomechanical_metrics"]
+    recommendations = []
+    if report["analysis_status"] != "insufficient_data":
+        for key, suggestion in (
+            ("forward_lean", "Review your shoulder-to-hip line at the same point in several strides. "
+             "If you see a repeated bend at the waist, try a short repeat at the same easy pace "
+             "with a tall torso and compare the two clips."),
+            ("lateral_lean", "Check whether your shoulders drift to the same side of your hips at "
+             "matching points in several strides. If the shift repeats, try a short repeat at the "
+             "same easy pace with your torso comfortably centered over your hips."),
+        ):
+            metric = metrics[key]
+            if metric["reliability"] != "high_coverage":
+                continue
+            values = features[key]
+            supported = np.flatnonzero(np.isfinite(values))
+            if timestamps[supported[-1]] - timestamps[supported[0]] < 1.0:
+                continue
+            typical = metric["statistics"]["median"]
+            example = supported[np.argmin(np.abs(values[supported] - typical))]
+            sign = "positive toward the running direction" if key == "forward_lean" else "positive toward image right"
+            recommendations.append({
+                "metric": key, "title": metric["name"],
+                "evidence": f"Median projected angle {typical:.1f}° across {metric['coverage']:.0%} of frames "
+                            f"({sign}).",
+                "example_time_sec": float(timestamps[example]),
+                "suggestion": suggestion,
+            })
+        phase = report["asymmetry_analysis"]
+        if phase["status"] == "available":
+            cycles = phase["valid_cycles"]
+            recommendations.append({
+                "metric": "knee_flexion_phase", "title": "Knee flexion through the stride",
+                "evidence": f"Compared {cycles['left']} left and {cycles['right']} right cycles at matching "
+                            f"phases. The average curves differed by {phase['waveform_rmse']:.1f}° RMS.",
+                "suggestion": "Use the cycle-aligned chart to see where the knee angles differ. "
+                              "Check if the pattern repeats in another clip filmed from the same view and at the same pace.",
+            })
+    capture_guidance = None
+    if not recommendations and not report["quality_assessment"]["multiple_people_blocked_measurements"]:
+        if view["changed"]:
+            capture_guidance = "Use one steady camera angle throughout the clip."
+        elif report["analysis_status"] == "insufficient_data":
+            capture_guidance = "Keep one runner in view from head to toe. Use a steady camera and make sure the shoulders and hips are visible."
+        elif view["value"] in {"unknown", "oblique"}:
+            capture_guidance = "Film squarely from the side for forward lean, or directly behind the runner for side-to-side lean."
+        elif view["value"] == "side" and report["running_direction"]["value"] == "unknown":
+            capture_guidance = "For a side-view clip, select the runner’s facing direction if you can see it clearly."
+        else:
+            capture_guidance = "Use a longer, steady clip with the runner’s shoulders and hips clearly visible."
+    return {"recommendations": recommendations, "capture_guidance": capture_guidance}
+
+
 def plot_samples(timestamps, features, coverage, cap=600):
     """Keep extrema and mark missing segments in bounded chart payloads."""
     return {

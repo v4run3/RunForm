@@ -120,6 +120,23 @@ function MultiplePeopleNotice({ quality, framesAnalyzed }) {
   );
 }
 
+function PostureReview({ review }) {
+  if (!review || (!review.recommendations.length && !review.capture_guidance)) return null;
+  return (
+    <section className="glass-panel analysis-report">
+      <h2>Posture review</h2>
+      {review.recommendations.map(({ metric, title, evidence, example_time_sec, suggestion }) => (
+        <div key={metric}>
+          <h3>{title}</h3>
+          <p>{evidence}{example_time_sec != null && ` Example at ${format(example_time_sec, 2)} s.`}</p>
+          <p>{suggestion}</p>
+        </div>
+      ))}
+      {review.capture_guidance && <p>{review.capture_guidance}</p>}
+    </section>
+  );
+}
+
 export default function PoseAnalysisResults({ result, token }) {
   const [downloadError, setDownloadError] = useState(null);
   if (!result?.biomechanical_metrics) return null;
@@ -146,6 +163,7 @@ export default function PoseAnalysisResults({ result, token }) {
   return (
     <div className="pose-results">
       <MultiplePeopleNotice quality={quality} framesAnalyzed={processing.frames_analyzed} />
+      <PostureReview review={result.posture_review} />
       <section className="glass-panel analysis-report">
         <h2><Activity size={19} /> Analysis summary</h2>
         <p>{statusLabels[result.analysis_status]}</p>

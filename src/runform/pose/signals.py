@@ -62,12 +62,10 @@ def validate_trajectory(raw, dimensions, timestamps, people, cfg):
     pixels = raw[..., :2] * dimensions[:, None, :]
     observed = observed_mask(raw, cfg.min_visibility)
     observed[people > 1] = False
-    torso = np.full((len(pixels), 2), np.nan)
     lengths = np.full(len(pixels), np.nan)
     for shoulder, hip in ((TORSO[0], TORSO[2]), (TORSO[1], TORSO[3])):
         valid = observed[:, shoulder] & observed[:, hip] & ~np.isfinite(lengths)
         lengths[valid] = np.linalg.norm(pixels[valid, shoulder] - pixels[valid, hip], axis=1)
-        torso[valid] = pixels[valid, hip]
     typical = np.median(lengths[np.isfinite(lengths)]) if np.isfinite(lengths).any() else 0
     if typical <= cfg.min_segment_px:
         return pixels, observed, np.zeros_like(observed)
@@ -84,10 +82,35 @@ def validate_trajectory(raw, dimensions, timestamps, people, cfg):
     rejected[1:-1] = (
         jumps[:-1] & jumps[1:] & bridge & observed[:-2] & observed[1:-1] & observed[2:]
     )
-    # A discontinuity of the tracked pelvis can indicate a scene cut or runner switch.
-    switches = np.linalg.norm(np.diff(torso, axis=0), axis=1) > 2 * allowed
+    # Compare the same hips on both frames. Switching the visible side can move
+    # the reference point without any corresponding movement by the runner.
+    hips = TORSO[2:]
+    shared = observed[:-1, hips] & observed[1:, hips]
+    hip_displacements = np.diff(pixels[:, hips], axis=0)
+    shared_count = shared.sum(axis=1)
+    displacement = np.where(shared[..., None], hip_displacements, 0).sum(axis=1)
+    switches = (shared_count > 0) & (np.linalg.norm(displacement, axis=1) > 2 * allowed * shared_count)
     rejected[1:][switches] = True
     return pixels, observed & ~rejected, rejected
+
+
+def frontal_torso_conflicts(pixels, observed, cfg):
+    """Find contradictory torso geometry in a confirmed front or rear view."""
+    ls, rs, lh, rh = (pixels[:, index] for index in TORSO)
+    shoulders = ls[:, 0] - rs[:, 0]
+    hips = lh[:, 0] - rh[:, 0]
+    clear = observed[:, TORSO].all(axis=1) & (np.abs(shoulders) > cfg.min_segment_px) & (np.abs(hips) > cfg.min_segment_px)
+    aligned_right = clear & (shoulders > 0) & (hips > 0)
+    aligned_left = clear & (shoulders < 0) & (hips < 0)
+    n_right, n_left = np.count_nonzero(aligned_right), np.count_nonzero(aligned_left)
+    consistent = max(n_right, n_left)
+    if consistent < max(cfg.min_samples, cfg.view_consensus * np.count_nonzero(clear)):
+        return np.zeros(len(pixels), dtype=bool)
+
+    # Use the clip's observed orientation so mirrored footage is supported too.
+    expected_order = aligned_right if n_right > n_left else aligned_left
+    torso_up = ls[:, 1] + rs[:, 1] < lh[:, 1] + rh[:, 1]
+    return clear & (~expected_order | ~torso_up)
 
 
 def smooth_trajectories(pixels, observed, timestamps, cfg, hard_breaks=None):
@@ -187,8 +210,15 @@ def assess_view(raw, pixels, valid, timestamps, override, direction_override, cf
         use_left = np.isfinite(face[:, 0])
         use_right = np.isfinite(face[:, 1])
         ears = np.where(use_left & use_right, (face[:, 0] + face[:, 1]) / 2, np.where(use_left, face[:, 0], face[:, 1]))
+        # Face votes can still use the visible side when one shoulder or hip
+        # is hidden and a bilateral torso length is unavailable.
+        face_scale = torso.copy()
+        for shoulder, hip in zip(TORSO[:2], TORSO[2:]):
+            side_length = np.linalg.norm(points[:, shoulder] - points[:, hip], axis=1)
+            missing = ~np.isfinite(face_scale) | (face_scale <= cfg.min_segment_px)
+            face_scale[missing] = side_length[missing]
         offset = nose - ears
-        face_votes = offset[np.isfinite(offset) & (np.abs(offset) > 0.07 * torso)]
+        face_votes = offset[(face_scale > cfg.min_segment_px) & (np.abs(offset) > 0.07 * face_scale)]
         if len(face_votes) >= cfg.min_samples:
             right = float(np.mean(face_votes > 0))
             certainty = max(right, 1 - right)

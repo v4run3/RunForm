@@ -27,12 +27,19 @@ from .metrics import (
 )
 from .offline import extract_clip, render_overlay
 from .quality import AngleQualityConfig, ReliabilityConfig
-from .reporting import finite_number, observations_for, plot_samples, write_export
+from .reporting import (
+    finite_number,
+    observations_for,
+    plot_samples,
+    posture_review_for,
+    write_export,
+)
 from .signals import (
     TORSO,
     VIEWS,
     SignalConfig,
     assess_view,
+    frontal_torso_conflicts,
     smooth_trajectories,
     validate_trajectory,
 )
@@ -237,8 +244,16 @@ def analyze_pose_video_file(
             clip.warnings.append("The camera view changed within the clip. Measurements were withheld.")
         if camera["value"] == "unknown":
             clip.warnings.append("Camera view is uncertain. Only view-independent measurements can be reported.")
+        frontal_conflicts = np.zeros(total, dtype=bool)
+        if camera["value"] in {"front", "rear"}:
+            frontal_conflicts = frontal_torso_conflicts(pixels, observed, cfg)
+            observed[frontal_conflicts] = False
+            if frontal_conflicts.any():
+                clip.warnings.append(
+                    f"Excluded {np.count_nonzero(frontal_conflicts)} frames with inconsistent shoulder or hip tracking."
+                )
         processed, interpolated, cutoff, filtered_segments = smooth_trajectories(
-            pixels, observed, t, cfg, hard_breaks=(people > 1) | rejected.all(axis=1),
+            pixels, observed, t, cfg, hard_breaks=(people > 1) | rejected.all(axis=1) | frontal_conflicts,
         )
         # Keep interpolated coordinates for the filter and export. Feature samples and
         # contact estimates require directly supported landmarks at the measured frame.
@@ -298,6 +313,7 @@ def analyze_pose_video_file(
             "multiple_person_frames": ambiguous,
             "multiple_people_blocked_measurements": multiple_people_blocked_measurements,
             "tracking_discontinuities": identity_breaks,
+            "frontal_torso_conflict_frames": int(np.count_nonzero(frontal_conflicts)),
             "low_light_fraction": float(np.mean(brightness < image_cfg.low_light)),
             "high_brightness_fraction": float(np.mean(brightness > image_cfg.bright)),
             "low_contrast_fraction": float(np.mean(contrast < image_cfg.low_contrast)),
@@ -339,6 +355,7 @@ def analyze_pose_video_file(
                 "legacy_temporal": {"smooth_window": smooth_window, "filter_implausible": filter_implausible},
             },
         }
+        report["posture_review"] = posture_review_for(report, features, t)
         if export_path:
             notify("exporting_measurements", None, None)
             write_export(Path(export_path), report, t, clip.dimensions, clip.image_quality,

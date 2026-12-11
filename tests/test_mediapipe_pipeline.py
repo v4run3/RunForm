@@ -31,6 +31,7 @@ from runform.pose.signals import (
     INDEX,
     SignalConfig,
     assess_view,
+    frontal_torso_conflicts,
     smooth_trajectories,
     validate_trajectory,
 )
@@ -90,6 +91,45 @@ def test_camera_view_change_and_override():
     pts[25:, :, 0] *= -1
     report, _ = assess_view(*args, "front", "unknown", SignalConfig())
     assert report["changed"] and report["value"] == "unknown"
+
+
+def test_tracking_distinguishes_hip_visibility_from_a_true_jump():
+    raw = np.full((4, 33, 8), np.nan)
+    raw[0, INDEX["left_hip"], :5] = (.18, .55, 0, .99, .99)
+    raw[0, INDEX["left_shoulder"], :5] = (.18, .35, 0, .99, .99)
+    raw[1:, INDEX["right_hip"], :5] = [(.8, .55, 0, .99, .99), (.4, .55, 0, .99, .99), (.4, .55, 0, .99, .99)]
+    raw[1:, INDEX["right_shoulder"], :5] = [(.8, .35, 0, .99, .99), (.4, .35, 0, .99, .99), (.4, .35, 0, .99, .99)]
+    _, valid, rejected = validate_trajectory(
+        raw, np.tile([100, 100], (4, 1)), np.arange(4) / 30, np.ones(4), SignalConfig(),
+    )
+    assert valid[1, INDEX["right_hip"]]
+    assert rejected.all(axis=1).tolist() == [False, False, True, False]
+
+
+def test_side_view_direction_uses_the_visible_shoulder_and_hip():
+    points = np.full((12, 33, 2), np.nan)
+    for name, position in {
+        "left_shoulder": (40, 30), "left_hip": (36, 75), "left_ear": (40, 15), "nose": (49, 17),
+    }.items():
+        points[:, INDEX[name]] = position
+    visible = np.isfinite(points).all(axis=2)
+    view, direction = assess_view(points, points, visible, np.arange(12) / 30, "side", "unknown", SignalConfig())
+    assert view["source"] == "override" and direction["source"] == "automatic"
+    assert direction["value"] == "right"
+
+
+def test_frontal_posture_rejects_torso_label_flips_in_either_image_orientation():
+    points = np.full((20, 33, 2), np.nan)
+    indices = [INDEX[name] for name in ("left_shoulder", "right_shoulder", "left_hip", "right_hip")]
+    points[:, indices] = [(30, 35), (65, 36), (34, 70), (63, 70)]
+    points[8, indices] = [(66, 65), (31, 72), (60, 74), (39, 74)]
+    points[9, indices[:2]] = [(29, 74), (65, 76)]
+    points[12, indices[0]] = np.nan
+    valid = np.isfinite(points).all(axis=2)
+
+    for direction in (1, -1):
+        oriented = points * [direction, 1]
+        assert np.flatnonzero(frontal_torso_conflicts(oriented, valid, SignalConfig())).tolist() == [8, 9]
 
 
 def test_statistics_and_smoothing_respect_missing_samples():
@@ -213,10 +253,15 @@ def test_bystander_frames_and_clip_rejection_are_reported_separately(tmp_path, m
         assert all(metric["value"] is None for metric in report["biomechanical_metrics"].values())
         assert report["temporal_metrics"]["cadence_spm"] is None
         assert "Multiple people" in report["temporal_metrics"]["unavailable_reason"]
+        assert report["posture_review"] == {"recommendations": [], "capture_guidance": None}
     else:
         assert report["analysis_status"] == "measurements_only"
         assert elbow["value"] == pytest.approx(90)
         assert elbow["valid_sample_count"] == frame_count - crowded_frames
+        recommendations = report["posture_review"]["recommendations"]
+        assert [item["metric"] for item in recommendations] == ["lateral_lean"]
+        example_frame = round(recommendations[0]["example_time_sec"] * 30)
+        assert people[example_frame] == 1
 
 
 @pytest.fixture
@@ -279,6 +324,8 @@ def test_real_upload_no_person_and_authenticated_artifacts(local_client, tmp_pat
     assert report["processing_summary"]["frames_analyzed"] == 9
     assert report["video_metadata"]["height"] == 160
     assert report["quality_assessment"]["pose_detection_coverage"] == 0
+    assert not report["posture_review"]["recommendations"]
+    assert report["posture_review"]["capture_guidance"]
     assert all(metric["value"] is None for metric in report["biomechanical_metrics"].values())
     assert report["temporal_metrics"]["cadence_spm"] is None
     assert local_client.get(f"/api/analysis-progress/{progress_id}").json()["stage"] == "complete"
