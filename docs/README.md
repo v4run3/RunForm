@@ -10,3 +10,9 @@ Written artifacts that feed directly into the thesis:
 | `project-log.md` | Fortnightly progress log + research decisions | 0 |
 | synopsis drafts | Prescribed-format synopsis (Dec 2026) | — |
 | thesis chapters | Ch 1–6 mapping per README workflow | 8 |
+
+## Phase II research workflow
+
+- [Methods and Colab instructions](phase2-methodology.md)
+- [Repository audit](phase2-repository-audit.md) and [dataset audit](phase2-dataset-audit.md)
+- [Annotation guide](phase2-annotation-guide.md) and [experimental report](phase2-experimental-report.md)

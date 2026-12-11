@@ -1,0 +1,1 @@
+dataset_id,runner_id,session_id,video_id,camera_view,annotation_level,cycle_id,side,start_time_sec,end_time_sec,initial_contact_sec,toe_off_sec,target,label,annotation_source,source_reference,protocol_version,annotator_id,annotation_confidence,review_status,notes

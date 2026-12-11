@@ -23,6 +23,7 @@ data/pose_media/
 data/user_media/
 data/videos/
 data/output/
+data/phase2/
 data/online_clip_tests/inputs/
 data/online_clip_tests/prepared/
 data/online_clip_tests/results/

@@ -247,6 +247,29 @@ class MeasurementResponse(BaseModel):
     statistics: dict[str, float] | None
 
 
+class MLPredictionResponse(BaseModel):
+    target: str
+    predicted_class: Literal["present", "absent"] | None
+    score: float | None
+    score_type: Literal["uncalibrated_model_score"] | None
+    status: Literal["available", "unavailable"]
+    supporting_features: list[dict[str, Any]]
+    analysis_interval: tuple[float, float] | None
+    model_version: str | None
+    unavailable_reason: str | None
+    explanation: str | None = None
+
+
+class MLAssessmentResponse(BaseModel):
+    status: Literal["available", "unavailable"]
+    model_version: str | None
+    supported_targets: list[str]
+    predictions: list[MLPredictionResponse]
+    measurement_quality: dict[str, Any]
+    warnings: list[str]
+    limitations: list[str]
+
+
 class AnalysisResponse(BaseModel):
     model_config = ConfigDict(extra="allow")
 
@@ -256,6 +279,7 @@ class AnalysisResponse(BaseModel):
     biomechanical_metrics: dict[str, MeasurementResponse] | None = None
     time_series: dict[str, list[tuple[float, float | None]]] | None = None
     output_artifacts: dict[str, str]
+    ml_assessment: MLAssessmentResponse | None = None
 
 
 @app.get("/api/health")

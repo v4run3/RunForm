@@ -137,6 +137,48 @@ function PostureReview({ review }) {
   );
 }
 
+function MachineLearningAssessment({ assessment }) {
+  const quality = assessment?.measurement_quality;
+  const heading = 'Machine Learning Running-Form Assessment';
+  if (!assessment) return <section className="glass-panel analysis-report">
+    <h2>{heading}</h2><p>This review predates machine learning assessment.</p>
+  </section>;
+  const renderPrediction = (prediction) => {
+    const name = prediction.target.replaceAll('_', ' ');
+    if (prediction.status !== 'available') return <li key={prediction.target}>
+      {name} · {prediction.unavailable_reason}
+    </li>;
+    return <li key={prediction.target}>
+      <strong>{name} · {prediction.predicted_class}</strong>
+      <p>Uncalibrated model score {format(prediction.score, 2)}.
+        {prediction.analysis_interval && ` Video interval ${prediction.analysis_interval.map((v) => format(v, 2)).join('–')} s.`}
+      </p>
+      <p>{prediction.explanation}</p>
+      <ul>{prediction.supporting_features.map((feature) => {
+        const coverage = quality.metric_coverage[feature.name.split('.')[0]];
+        return <li key={feature.name}>
+          {feature.name.replaceAll('_', ' ')} · {format(feature.value, 2)} {feature.unit}
+          {coverage != null && ` · ${pct(coverage)} measurement coverage`}
+        </li>;
+      })}</ul>
+    </li>;
+  };
+  const available = assessment.predictions.filter((entry) => entry.status === 'available');
+  const unavailable = assessment.predictions.filter((entry) => entry.status !== 'available');
+  return <section className="glass-panel analysis-report">
+    <h2>{heading}</h2>
+    {assessment.status === 'unavailable' && <p>No machine learning classifications are available for this review.</p>}
+    {available.length > 0 && <ul>{available.map(renderPrediction)}</ul>}
+    {assessment.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+    {unavailable.length > 0 && <details><summary>Unavailable classifications</summary>
+      <ul>{unavailable.map(renderPrediction)}</ul>
+    </details>}
+    {available.length > 0 && <details><summary>Model limitations</summary>
+      <ul>{assessment.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
+    </details>}
+  </section>;
+}
+
 export default function PoseAnalysisResults({ result, token }) {
   const [downloadError, setDownloadError] = useState(null);
   if (!result?.biomechanical_metrics) return null;
@@ -239,6 +281,8 @@ export default function PoseAnalysisResults({ result, token }) {
         <p>Foot-strike pattern · Not available · {gait.foot_strike.unavailable_reason}</p>
         <p>Physical stride length and speed · Not available · {gait.stride_length.unavailable_reason}</p>
       </section>
+
+      <MachineLearningAssessment assessment={result.ml_assessment} />
 
       <section className="analysis-charts" aria-label="Movement charts">
         <SignalChart title="Knee flexion" series={pair('knee_flexion')} xmax={video.duration_sec} markers={events} />

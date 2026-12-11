@@ -328,6 +328,8 @@ def test_real_upload_no_person_and_authenticated_artifacts(local_client, tmp_pat
     assert report["posture_review"]["capture_guidance"]
     assert all(metric["value"] is None for metric in report["biomechanical_metrics"].values())
     assert report["temporal_metrics"]["cadence_spm"] is None
+    assert report["ml_assessment"]["status"] == "unavailable"
+    assert all(row["predicted_class"] is None for row in report["ml_assessment"]["predictions"])
     assert local_client.get(f"/api/analysis-progress/{progress_id}").json()["stage"] == "complete"
     json.dumps(report, allow_nan=False)
     paths = report["output_artifacts"]
@@ -336,6 +338,8 @@ def test_real_upload_no_person_and_authenticated_artifacts(local_client, tmp_pat
     assert local_client.get(paths["measurements"]).status_code == 401
     data = local_client.get(paths["measurements"], headers=headers)
     with ZipFile(io.BytesIO(data.content)) as archive:
+        cached_report = json.loads(archive.read("analysis.json"))
+        assert cached_report["ml_features"] == report["ml_features"]
         frames = list(csv.DictReader(io.StringIO(archive.read("frames.csv").decode())))
         points = list(csv.DictReader(io.StringIO(archive.read("landmarks.csv").decode())))
         assert len(frames) == 9 and len(points) == 9 * 33

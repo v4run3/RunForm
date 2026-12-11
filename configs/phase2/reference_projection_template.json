@@ -1,0 +1,12 @@
+{
+  "reference_path": null,
+  "calibration_path": null,
+  "alignment_reference": null,
+  "marker_mapping_reference": null,
+  "reference_seconds_per_video_second": null,
+  "reference_time_at_video_zero_sec": null,
+  "reference_units_to_calibration_units": null,
+  "maximum_reference_alignment_sec": null,
+  "joint_centers": {},
+  "metrics": []
+}

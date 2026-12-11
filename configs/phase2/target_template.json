@@ -1,0 +1,19 @@
+{
+  "target": "excessive_forward_trunk_lean",
+  "operational_definition": null,
+  "protocol_version": null,
+  "label_provenance": null,
+  "reuse_permission": null,
+  "participant_linkage_reference": null,
+  "quality_gate_reference": null,
+  "minimum_metric_coverage": {},
+  "min_dev_prediction_coverage": null,
+  "features": ["forward_lean.median", "forward_lean.p10", "forward_lean.p90", "forward_lean.std"],
+  "required_features": ["forward_lean.median"],
+  "views": ["side"],
+  "cycle_source": "automatic",
+  "holdout_runner_ids": [],
+  "seed": 42,
+  "folds": 3,
+  "search_iterations": 8
+}
