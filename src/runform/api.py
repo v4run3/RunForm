@@ -260,7 +260,34 @@ class MLPredictionResponse(BaseModel):
     explanation: str | None = None
 
 
+class MovementFeatureResponse(BaseModel):
+    name: str
+    unit: str
+    definition: str
+    value: float
+    reference_mean: float
+    standard_deviations: float
+    score_difference: float
+
+
+class MovementComparisonResponse(BaseModel):
+    model_name: str | None
+    model_version: str | None
+    dataset_version: str
+    prediction_status: Literal["available", "unavailable"]
+    predicted_labels: list[str]
+    prediction_probabilities: dict[str, float]
+    reliability_information: dict[str, Any]
+    supporting_features: list[MovementFeatureResponse]
+    unavailable_reason: str | None
+    deviation_score: float | None
+    score_type: str | None
+    reference_median: float | None
+    reference_count: int | None
+
+
 class MLAssessmentResponse(BaseModel):
+    movement_comparison: MovementComparisonResponse | None = None
     status: Literal["available", "unavailable"]
     model_version: str | None
     supported_targets: list[str]

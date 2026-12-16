@@ -1,0 +1,110 @@
+{
+  "artifact_sha256": "50f5a5dc7fb6c162c02990d41530b43c2f6ea78fb3d024caf7de8955f4bf60fb",
+  "baseline_mean_score": 0.469493480072873,
+  "mean_absolute_shap": {
+    "right_knee_angle.mean": 0.01027136828560087,
+    "right_knee_angle.std": 0.014683424278573776,
+    "right_hip_angle.mean": 0.008074934014264038,
+    "right_hip_angle.std": 0.008664265111572015,
+    "forward_lean.mean": 0.010144610525693118,
+    "forward_lean.std": 0.007621587432381251
+  },
+  "contributions": {
+    "8920eb92-5fcb-45d6-b899-b24135fb656d": {
+      "right_knee_angle.mean": -0.00023333171179879453,
+      "right_knee_angle.std": -0.010657702446601065,
+      "right_hip_angle.mean": 0.003739327066474119,
+      "right_hip_angle.std": -0.01555128829299636,
+      "forward_lean.mean": -0.01685994628451953,
+      "forward_lean.std": -0.0014525424649793886
+    },
+    "33d121a9-3d9a-418d-a56e-8d5347816c38": {
+      "right_knee_angle.mean": -0.006592710825338915,
+      "right_knee_angle.std": 0.06314648741894698,
+      "right_hip_angle.mean": -0.003494798098205385,
+      "right_hip_angle.std": -0.007909842470216909,
+      "forward_lean.mean": -0.012446706056357752,
+      "forward_lean.std": -0.0108154112240171
+    },
+    "2717e96d-835a-495d-aac8-6e745c01724f": {
+      "right_knee_angle.mean": 0.009583995323795929,
+      "right_knee_angle.std": -0.010045409540315898,
+      "right_hip_angle.mean": 0.0065083580062679685,
+      "right_hip_angle.std": -0.004046757207719972,
+      "forward_lean.mean": -0.017492862326866348,
+      "forward_lean.std": 0.0014862271063454471
+    },
+    "3d2aab25-4d67-4299-b7e0-310bcca12ea6": {
+      "right_knee_angle.mean": 0.014443536542424907,
+      "right_knee_angle.std": 0.007220547692412581,
+      "right_hip_angle.mean": -0.009543868595870482,
+      "right_hip_angle.std": -0.009684117627425269,
+      "forward_lean.mean": -0.013015467942764498,
+      "forward_lean.std": -0.006355329924689356
+    },
+    "eedf2433-57d2-4c97-9fdc-379f62febe46": {
+      "right_knee_angle.mean": -0.016806255077563108,
+      "right_knee_angle.std": -0.0029239410009261786,
+      "right_hip_angle.mean": -0.01168480776875808,
+      "right_hip_angle.std": -0.009435000907436975,
+      "forward_lean.mean": 0.0059447937118498224,
+      "forward_lean.std": -0.0046995851976235235
+    },
+    "70ad9143-1d7a-4c5b-8d45-9ea815881600": {
+      "right_knee_angle.mean": -0.011116821729416745,
+      "right_knee_angle.std": 0.03447120050407297,
+      "right_hip_angle.mean": -0.005983446454629303,
+      "right_hip_angle.std": -0.009813803468694622,
+      "forward_lean.mean": 0.00707836398873097,
+      "forward_lean.std": -0.009389499930139163
+    },
+    "00d74b38-c969-4b87-99da-c0e5f9d07c87": {
+      "right_knee_angle.mean": 0.009343767586700235,
+      "right_knee_angle.std": -0.012627603957661545,
+      "right_hip_angle.mean": 0.006181938703673781,
+      "right_hip_angle.std": -0.0023505010811363004,
+      "forward_lean.mean": -0.002320506299499117,
+      "forward_lean.std": -0.010752929466945713
+    },
+    "ea2daf13-189d-46cc-920a-c585b271b2aa": {
+      "right_knee_angle.mean": -0.011725607591002513,
+      "right_knee_angle.std": -0.015022215404743296,
+      "right_hip_angle.mean": -0.006799214085429026,
+      "right_hip_angle.std": -0.013014243756145084,
+      "forward_lean.mean": -0.005060464794415453,
+      "forward_lean.std": -0.011521206735831575
+    },
+    "fc0ea554-a0c4-4e83-88f2-f486918ab69f": {
+      "right_knee_angle.mean": -0.01892542160086054,
+      "right_knee_angle.std": -0.013591394716228826,
+      "right_hip_angle.mean": -0.010922406315963955,
+      "right_hip_angle.std": -0.014386644420980553,
+      "forward_lean.mean": -0.005040404679113546,
+      "forward_lean.std": -0.008659490766962418
+    },
+    "fbe337d9-e62c-4626-b7c6-eb76f8e8082e": {
+      "right_knee_angle.mean": -0.004672507804432237,
+      "right_knee_angle.std": 0.0011951009508196601,
+      "right_hip_angle.mean": 0.015002894569051193,
+      "right_hip_angle.std": -0.0056047178458790495,
+      "forward_lean.mean": -0.015702987718526743,
+      "forward_lean.std": -0.00993403403694912
+    },
+    "19fd9544-c3d2-4099-acc0-872ea54f20df": {
+      "right_knee_angle.mean": 0.01772305143824436,
+      "right_knee_angle.std": 0.0010600491883862148,
+      "right_hip_angle.mean": 0.012375361557148072,
+      "right_hip_angle.std": 0.005053911652619148,
+      "forward_lean.mean": -0.005216150188858119,
+      "forward_lean.std": -0.004510292906882929
+    },
+    "5251c494-f5b1-47e4-9b46-4f9ed24b09eb": {
+      "right_knee_angle.mean": 0.002089412195632176,
+      "right_knee_angle.std": -0.00423943852177011,
+      "right_hip_angle.mean": 0.004662786949697082,
+      "right_hip_angle.std": -0.007120352607613938,
+      "forward_lean.mean": -0.015556672316815524,
+      "forward_lean.std": -0.01188249942720926
+    }
+  }
+}

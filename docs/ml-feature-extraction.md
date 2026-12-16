@@ -1,6 +1,6 @@
 ﻿# RunForm ML Feature Extraction
 
-RunForm currently performs running-form analysis from ordinary monocular video. It uses YOLOv8-Pose detections, tracker IDs, 2D joint-angle calculations, rule-based foot-strike classification, and a rule-based risk advisor. No injury prediction model has been trained.
+This page covers the optional legacy YOLO feature extractor. The FastAPI application uses the [MediaPipe pipeline](mediapipe-pipeline.md). The [movement comparison study](running-posture-study.md) defines the current research inputs and eligibility criteria. No injury prediction model has been trained.
 
 ## Current Pipeline
 

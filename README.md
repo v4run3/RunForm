@@ -51,3 +51,9 @@ In `frontend`, run `npm run lint` and `npm run build -- --configLoader native`. 
 - [Documentation index](docs/README.md)
 
 The YOLO research implementation remains in `src/runform/pipeline.py` and its existing modules. Install `requirements-yolo.txt` for those offline comparison workflows. The FastAPI service uses MediaPipe for all pose analysis routes.
+
+## Experimental movement comparison
+
+The [dataset audit](reports/dataset_audit.md) found no independently aligned posture labels or verified participant key. RunForm compares six observed profile measurements with a treadmill reference. The [technical report](reports/ml_experiments.md) covers Isolation Forest, PCA reconstruction and an autoencoder. The result measures relative deviation and has no clinical interpretation.
+
+See [reproduction and local opt-in](docs/running-posture-study.md) for the [feature table](data/features/running_posture.csv), model training, evaluation, SHAP and API checks. The application keeps supervised classification and the optional movement comparison separate. The experimental model is disabled by default.

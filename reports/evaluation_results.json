@@ -1,0 +1,1054 @@
+{
+  "dataset": "10.17632/9cr3fjhrzy.1",
+  "seed": 20261216,
+  "selected": "Isolation Forest",
+  "artifact_sha256": "50f5a5dc7fb6c162c02990d41530b43c2f6ea78fb3d024caf7de8955f4bf60fb",
+  "feature_sha256": "d81a256acece583d65b0cd475908d30352e144f4114b618a746a9b6dd2f3a546",
+  "dependencies": {
+    "scikit-learn": "1.7.1",
+    "joblib": "1.5.3",
+    "numpy": "2.3.1",
+    "scipy": "1.17.1",
+    "mediapipe": "1.0.1",
+    "opencv-contrib-python": "5.0.0.93"
+  },
+  "score_type": "negative_sample_score",
+  "training_median": 0.44828272367661703,
+  "model_parameters": {
+    "PCA": {
+      "copy": true,
+      "iterated_power": "auto",
+      "n_components": 2,
+      "n_oversamples": 10,
+      "power_iteration_normalizer": "auto",
+      "random_state": null,
+      "svd_solver": "full",
+      "tol": 0.0,
+      "whiten": false
+    },
+    "Isolation Forest": {
+      "bootstrap": false,
+      "contamination": "auto",
+      "max_features": 1.0,
+      "max_samples": "auto",
+      "n_estimators": 128,
+      "n_jobs": 1,
+      "random_state": 20261216,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "Autoencoder": {
+      "activation": "tanh",
+      "alpha": 0.1,
+      "batch_size": "auto",
+      "beta_1": 0.9,
+      "beta_2": 0.999,
+      "early_stopping": false,
+      "epsilon": 1e-08,
+      "hidden_layer_sizes": [
+        2
+      ],
+      "learning_rate": "constant",
+      "learning_rate_init": 0.01,
+      "loss": "squared_error",
+      "max_fun": 15000,
+      "max_iter": 4000,
+      "momentum": 0.9,
+      "n_iter_no_change": 60,
+      "nesterovs_momentum": true,
+      "power_t": 0.5,
+      "random_state": 20261216,
+      "shuffle": true,
+      "solver": "adam",
+      "tol": 1e-05,
+      "validation_fraction": 0.1,
+      "verbose": false,
+      "warm_start": false
+    }
+  },
+  "features": [
+    "right_knee_angle.mean",
+    "right_knee_angle.std",
+    "right_hip_angle.mean",
+    "right_hip_angle.std",
+    "forward_lean.mean",
+    "forward_lean.std"
+  ],
+  "partitions": {
+    "6637b6a972a8": "test",
+    "177e2c9a3821": "test",
+    "474d3ecbe8be": "test",
+    "27caf5dfe8c3": "test",
+    "d74d3ab62dbe": "test",
+    "8acca1618694": "fold0",
+    "6b94679f9797": "fold1",
+    "f0d3b8e6f773": "fold2",
+    "7504dec2480c": "fold3",
+    "1278d00d0e7c": "fold0",
+    "436696ff3b7c": "fold1",
+    "67059e374f53": "fold2",
+    "f8367dddc76e": "fold3",
+    "5491fc1881cb": "fold0",
+    "8d1eacbeb1a3": "fold1",
+    "9c84ce9d8cc7": "fold2",
+    "b5ad3b444084": "fold3",
+    "b5ff6afa15cf": "fold0",
+    "50ce5dfe8264": "fold1",
+    "99a0a9369401": "fold2",
+    "21502f077848": "fold3"
+  },
+  "development": 35,
+  "development_groups": 16,
+  "test": 12,
+  "test_groups": 5,
+  "test_attempted": 12,
+  "test_coverage": 1.0,
+  "validation": {
+    "PCA": {
+      "folds": [
+        {
+          "fold": 0,
+          "pairs": 9,
+          "rho": 0.3666666666666667
+        },
+        {
+          "fold": 1,
+          "pairs": 10,
+          "rho": 0.406060606060606
+        },
+        {
+          "fold": 2,
+          "pairs": 7,
+          "rho": 0.9285714285714288
+        },
+        {
+          "fold": 3,
+          "pairs": 9,
+          "rho": 0.9500000000000001
+        }
+      ],
+      "mean_rho": 0.6628246753246754
+    },
+    "Isolation Forest": {
+      "folds": [
+        {
+          "fold": 0,
+          "pairs": 9,
+          "rho": 0.6833333333333333
+        },
+        {
+          "fold": 1,
+          "pairs": 10,
+          "rho": 0.7818181818181817
+        },
+        {
+          "fold": 2,
+          "pairs": 7,
+          "rho": 0.8571428571428573
+        },
+        {
+          "fold": 3,
+          "pairs": 9,
+          "rho": 0.9166666666666666
+        }
+      ],
+      "mean_rho": 0.8097402597402598
+    },
+    "Autoencoder": {
+      "folds": [
+        {
+          "fold": 0,
+          "pairs": 9,
+          "rho": 0.2333333333333333
+        },
+        {
+          "fold": 1,
+          "pairs": 10,
+          "rho": 0.3939393939393939
+        },
+        {
+          "fold": 2,
+          "pairs": 7,
+          "rho": 0.8928571428571429
+        },
+        {
+          "fold": 3,
+          "pairs": 9,
+          "rho": 0.9333333333333332
+        }
+      ],
+      "mean_rho": 0.6133658008658008
+    }
+  },
+  "models": [
+    {
+      "model": "PCA",
+      "cv_half_rho": 0.6628246753246754,
+      "test_half_rho": 0.965034965034965,
+      "test_pairs": 12,
+      "test_median_score": 0.10001368395070576,
+      "test_score_iqr": 0.21732267163735636,
+      "masked_n": 12,
+      "masked_rho": 0.9930069930069931,
+      "shift_median_delta": 0.4380689293083583,
+      "shift_fraction_increased": 0.9166666666666666,
+      "repeat_max_absolute_difference": 0.0,
+      "alternate_seed_rho": 1.0,
+      "median_ms": 0.18275
+    },
+    {
+      "model": "Isolation Forest",
+      "cv_half_rho": 0.8097402597402598,
+      "test_half_rho": 0.8041958041958043,
+      "test_pairs": 12,
+      "test_median_score": 0.4511680042019588,
+      "test_score_iqr": 0.03187459055527836,
+      "masked_n": 12,
+      "masked_rho": 0.9790209790209792,
+      "shift_median_delta": 0.051473187374437485,
+      "shift_fraction_increased": 1.0,
+      "repeat_max_absolute_difference": 0.0,
+      "alternate_seed_rho": 0.9440559440559443,
+      "median_ms": 5.31695
+    },
+    {
+      "model": "Autoencoder",
+      "cv_half_rho": 0.6133658008658008,
+      "test_half_rho": 0.9090909090909092,
+      "test_pairs": 12,
+      "test_median_score": 0.15277348839995777,
+      "test_score_iqr": 0.15624435943080825,
+      "masked_n": 12,
+      "masked_rho": 0.9440559440559443,
+      "shift_median_delta": 0.33478160461142026,
+      "shift_fraction_increased": 1.0,
+      "repeat_max_absolute_difference": 0.0,
+      "alternate_seed_rho": 0.5454545454545455,
+      "median_ms": 0.1738
+    }
+  ],
+  "means_only": {
+    "folds": [
+      {
+        "fold": 0,
+        "pairs": 9,
+        "rho": 0.5
+      },
+      {
+        "fold": 1,
+        "pairs": 10,
+        "rho": 0.8181818181818182
+      },
+      {
+        "fold": 2,
+        "pairs": 7,
+        "rho": 0.3571428571428572
+      },
+      {
+        "fold": 3,
+        "pairs": 9,
+        "rho": 0.9833333333333333
+      }
+    ],
+    "mean_rho": 0.6646645021645022,
+    "test_half_rho": 0.7202797202797203,
+    "test_pairs": 12
+  },
+  "test_recordings": [
+    {
+      "recording_id": "8920eb92-5fcb-45d6-b899-b24135fb656d",
+      "filename_group": "474d3ecbe8be",
+      "score": 0.4284779959384519,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8503657262277952,
+      "cycles": 39,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 140.95033170930537,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.1221076012083362,
+          "score_difference": 0.01411396366211759
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 12.499706427476724,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.47707995471757597,
+          "score_difference": -0.011029362050949898
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 18.3514183557725,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -0.19637795713306785,
+          "score_difference": -0.007393110771153399
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 11.917359212265891,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.22984096080611457,
+          "score_difference": -0.004411371775185802
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 1.6420875416231828,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.8504048788689219,
+          "score_difference": 0.0006917346818595682
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 160.06527972535193,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.8070010901784576,
+          "score_difference": 0.000647825239765365
+        }
+      ]
+    },
+    {
+      "recording_id": "33d121a9-3d9a-418d-a56e-8d5347816c38",
+      "filename_group": "474d3ecbe8be",
+      "score": 0.4913804988176839,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8604667363288052,
+      "cycles": 38,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 26.852354848785346,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": 1.9420495184920235,
+          "score_difference": 0.07920794367878692
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 157.80331260375775,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.5718422559857049,
+          "score_difference": 0.007378209748466813
+        },
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 130.15517876198916,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": -0.36556898062833515,
+          "score_difference": 0.007288032061403715
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.4121639197704727,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.2480738331388951,
+          "score_difference": -0.005850893474989849
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 13.88911711523836,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.13539332211815036,
+          "score_difference": 0.005315570086979027
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 12.273261332512249,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.1631209048891499,
+          "score_difference": -0.0026299567736224327
+        }
+      ]
+    },
+    {
+      "recording_id": "2717e96d-835a-495d-aac8-6e745c01724f",
+      "filename_group": "474d3ecbe8be",
+      "score": 0.45548703143438013,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8466039707419016,
+      "cycles": 13,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 142.6683800393464,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.358871293167056,
+          "score_difference": 0.02165457194168169
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 17.67734937804481,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -0.36594134860460437,
+          "score_difference": -0.009451870936812712
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 10.902522415473229,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.42008980726347933,
+          "score_difference": -0.004887818971449631
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 161.1036106029553,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.9149481404925499,
+          "score_difference": -0.004612682297278736
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 1.609129910037598,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.8761833669008368,
+          "score_difference": 0.003520031866628359
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 10.708055429977854,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.9176863222380592,
+          "score_difference": -0.0003803851557650506
+        }
+      ]
+    },
+    {
+      "recording_id": "3d2aab25-4d67-4299-b7e0-310bcca12ea6",
+      "filename_group": "27caf5dfe8c3",
+      "score": 0.4525587802169609,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.7917798676419365,
+      "cycles": 0,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 142.47847495117202,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.3327005335838027,
+          "score_difference": 0.02967442246823554
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 20.979858002512117,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": 0.4648112616347866,
+          "score_difference": 0.01801847212673907
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 9.744380080713096,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.6372037746697776,
+          "score_difference": 0.004707401326911942
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 13.663296243310835,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.19092763891823777,
+          "score_difference": -0.0009117279290616342
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 156.3131334476761,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.4169201133351417,
+          "score_difference": -0.0004834994357057476
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.7416160510063645,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": 0.00961391363074534,
+          "score_difference": 0.0
+        }
+      ]
+    },
+    {
+      "recording_id": "eedf2433-57d2-4c97-9fdc-379f62febe46",
+      "filename_group": "6637b6a972a8",
+      "score": 0.42988868383241496,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8471264367816089,
+      "cycles": 7,
+      "supporting_features": [
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 17.96015364583004,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": 0.9029861834183783,
+          "score_difference": 0.02097889993424573
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 156.39503699450182,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.4254349774124817,
+          "score_difference": -0.009648381474750778
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 1.9059131612972173,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.6440482551649817,
+          "score_difference": 0.004926532698585007
+        },
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 135.9196641370651,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 0.4288329088763853,
+          "score_difference": -0.003447064778080544
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 19.47939977380074,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": 0.08736801112451406,
+          "score_difference": 0.0015762563812228847
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 11.888934532641137,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.6272821907237992,
+          "score_difference": -0.0006650160771176639
+        }
+      ]
+    },
+    {
+      "recording_id": "70ad9143-1d7a-4c5b-8d45-9ea815881600",
+      "filename_group": "6637b6a972a8",
+      "score": 0.47473947298279706,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8441309648206197,
+      "cycles": 44,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 23.82318327034325,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": 1.1800553856047382,
+          "score_difference": 0.04638776532553929
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 18.15984909899716,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": 0.9404225768640008,
+          "score_difference": 0.020810368693181702
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 156.780192707401,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.465476571104708,
+          "score_difference": 0.00693235626342642
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.110242622003393,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.48422777341393203,
+          "score_difference": -0.004745537501365971
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 13.034164104916016,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.3456450624429665,
+          "score_difference": 0.0027683001554085207
+        },
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 131.61083467867178,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": -0.16496550339839017,
+          "score_difference": 0.0014580518400393871
+        }
+      ]
+    },
+    {
+      "recording_id": "00d74b38-c969-4b87-99da-c0e5f9d07c87",
+      "filename_group": "6637b6a972a8",
+      "score": 0.4569676455580044,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8437129919888539,
+      "cycles": 2,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 142.56908012172272,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.3451868032160554,
+          "score_difference": 0.022730513635584537
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 16.238592190651357,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -0.7278635795028169,
+          "score_difference": -0.014518959288026267
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 15.181833859948885,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": 0.38214171263836094,
+          "score_difference": 0.012693946835712233
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 160.65661415665804,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.8684774547800679,
+          "score_difference": 0.00896037577412706
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.3582507555045495,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.2902431211893034,
+          "score_difference": -0.00419912188891064
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 9.662671196893463,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -1.1747692866354211,
+          "score_difference": -0.0037512289022921808
+        }
+      ]
+    },
+    {
+      "recording_id": "ea2daf13-189d-46cc-920a-c585b271b2aa",
+      "filename_group": "177e2c9a3821",
+      "score": 0.406350527705306,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8448624172762103,
+      "cycles": 6,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 17.36203401487768,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -0.44525955509132537,
+          "score_difference": -0.014974544028174164
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 14.354810950331599,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": 0.22710185298233823,
+          "score_difference": 0.008709432363412928
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 11.835989922788002,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.6403024342085762,
+          "score_difference": -0.008283591483705888
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 158.36538290638956,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.6302762605472344,
+          "score_difference": -0.0038606147624049014
+        },
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 137.01486582332143,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 0.5797623036689473,
+          "score_difference": 0.00303615194735668
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.273373102096938,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.35663191999795757,
+          "score_difference": -0.001982633920295851
+        }
+      ]
+    },
+    {
+      "recording_id": "fc0ea554-a0c4-4e83-88f2-f486918ab69f",
+      "filename_group": "177e2c9a3821",
+      "score": 0.39796771757276317,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8451062347614069,
+      "cycles": 1,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 18.223571939157775,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -0.22853797740540407,
+          "score_difference": -0.008930800012906748
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 15.773865258456583,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": 0.49312831756695785,
+          "score_difference": 0.008796768113789655
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 13.28059268398356,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.2850428574221456,
+          "score_difference": -0.007507772061279838
+        },
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 134.80358728002045,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 0.27502671346087915,
+          "score_difference": -0.0019211403277511474
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 156.4195691236721,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.4279853888843692,
+          "score_difference": -0.0010437244151006442
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.821152354169262,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": 0.07182486570911885,
+          "score_difference": -5.8868507505749346e-05
+        }
+      ]
+    },
+    {
+      "recording_id": "fbe337d9-e62c-4626-b7c6-eb76f8e8082e",
+      "filename_group": "177e2c9a3821",
+      "score": 0.4497772281869567,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8433646812957156,
+      "cycles": 0,
+      "supporting_features": [
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 163.05003538657357,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 1.117302533087328,
+          "score_difference": 0.010650609841125591
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.0968998918789685,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.4946640636531855,
+          "score_difference": -0.008237668482767968
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 10.351843301630463,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -1.0052867154826053,
+          "score_difference": -0.007694469616966293
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 11.908188203508043,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.2315602262511056,
+          "score_difference": -0.004292255355846375
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 14.736855961374738,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -1.1056283135960832,
+          "score_difference": -0.003992867521776411
+        },
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 140.45349405006496,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.0536385619799236,
+          "score_difference": 0.002632872568856748
+        }
+      ]
+    },
+    {
+      "recording_id": "19fd9544-c3d2-4099-acc0-872ea54f20df",
+      "filename_group": "d74d3ab62dbe",
+      "score": 0.4959794108135298,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.8385928247997212,
+      "cycles": 1,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 144.05758334519206,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.5503169573093567,
+          "score_difference": 0.02401731667639434
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 8.495766005750323,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.8712782467256324,
+          "score_difference": 0.008451555359342944
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 9.212239109660011,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -1.2855404390795375,
+          "score_difference": 0.0061717167671477835
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 14.597415882957652,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -1.1407047425442938,
+          "score_difference": -0.0052339303992393615
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 162.3639063172923,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 1.0459711196031989,
+          "score_difference": 0.003291778073252538
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 1.8373944258473018,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.6976415905104179,
+          "score_difference": -0.001001605351212742
+        }
+      ]
+    },
+    {
+      "recording_id": "5251c494-f5b1-47e4-9b46-4f9ed24b09eb",
+      "filename_group": "d74d3ab62dbe",
+      "score": 0.4374467163447935,
+      "pose_coverage": 1.0,
+      "landmark_coverage": 0.844897248345524,
+      "cycles": 2,
+      "supporting_features": [
+        {
+          "name": "right_knee_angle.mean",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 141.9729589203491,
+          "reference_mean": 132.80788776262773,
+          "standard_deviations": 1.2630355307377572,
+          "score_difference": 0.012466600206867406
+        },
+        {
+          "name": "right_knee_angle.std",
+          "unit": "deg",
+          "definition": "Projected hip\u2013knee\u2013ankle internal angle.",
+          "value": 15.117443184745296,
+          "reference_mean": 19.132083850040814,
+          "standard_deviations": -1.0098908409074685,
+          "score_difference": -0.010639104908298891
+        },
+        {
+          "name": "forward_lean.std",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 2.1979494733302127,
+          "reference_mean": 2.729324724100556,
+          "standard_deviations": -0.41562605938074704,
+          "score_difference": -0.010622144977467607
+        },
+        {
+          "name": "right_hip_angle.std",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 10.49739501869604,
+          "reference_mean": 14.439671075665164,
+          "standard_deviations": -0.9694923484813538,
+          "score_difference": -0.010588655519669088
+        },
+        {
+          "name": "forward_lean.mean",
+          "unit": "deg",
+          "definition": "Angle from image vertical, positive in the runner\u2019s facing direction.",
+          "value": 10.207650255553332,
+          "reference_mean": 13.143390637841433,
+          "standard_deviations": -0.5503557054629774,
+          "score_difference": -0.005634935800575225
+        },
+        {
+          "name": "right_hip_angle.mean",
+          "unit": "deg",
+          "definition": "Projected shoulder\u2013hip\u2013knee internal angle.",
+          "value": 160.40847773369362,
+          "reference_mean": 152.30282444979082,
+          "standard_deviations": 0.8426806731257225,
+          "score_difference": 0.0024129884518073186
+        }
+      ]
+    }
+  ],
+  "test_half_rho_omitting_group": {
+    "177e2c9a3821": {
+      "pairs": 9,
+      "rho": 0.6833333333333333
+    },
+    "27caf5dfe8c3": {
+      "pairs": 11,
+      "rho": 0.8090909090909091
+    },
+    "474d3ecbe8be": {
+      "pairs": 9,
+      "rho": 0.7333333333333334
+    },
+    "6637b6a972a8": {
+      "pairs": 9,
+      "rho": 0.9333333333333332
+    },
+    "d74d3ab62dbe": {
+      "pairs": 10,
+      "rho": 0.7939393939393938
+    }
+  },
+  "quality": {
+    "test_score_vs_landmark_coverage_rho": -0.2797202797202798,
+    "test_score_vs_pose_coverage_rho": null,
+    "test_with_cycles": 10
+  }
+}

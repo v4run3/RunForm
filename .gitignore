@@ -24,6 +24,7 @@ data/user_media/
 data/videos/
 data/output/
 data/phase2/
+data/models/trained/*.joblib
 data/online_clip_tests/inputs/
 data/online_clip_tests/prepared/
 data/online_clip_tests/results/

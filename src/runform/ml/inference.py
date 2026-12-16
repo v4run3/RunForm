@@ -148,7 +148,7 @@ def assess_ml(features, duration, artifact_root=None):
     return {
         "status": "available" if available else "unavailable", "model_version": ", ".join(versions) or None,
         "supported_targets": supported, "predictions": predictions, "measurement_quality": features["quality"],
-        "warnings": [] if root else ["Machine learning assessment is disabled until a validated model is configured."],
+        "warnings": [] if root else ["Supervised classification requires a validated posture model."],
         "limitations": ["Classifications apply to the defined movement target and recording conditions.",
                         "Model scores are uncalibrated and are not medical assessments."],
     }

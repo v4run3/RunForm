@@ -12,6 +12,7 @@ import numpy as np
 
 from runform.ml.features import clip_features
 from runform.ml.inference import assess_ml
+from runform.ml.motion import motion_assessment
 
 from .acquisition import VIDEO_EXTENSIONS, ImageQualityConfig, assess_frame, prepare_frame
 from .biomechanics import extract_features, summarize_features
@@ -361,6 +362,7 @@ def analyze_pose_video_file(
         report["posture_review"] = posture_review_for(report, features, t)
         report["ml_features"] = clip_features(report, features)
         report["ml_assessment"] = assess_ml(report["ml_features"], clip.metadata.get("duration_sec"))
+        report["ml_assessment"]["movement_comparison"] = motion_assessment(report)
         if export_path:
             notify("exporting_measurements", None, None)
             write_export(Path(export_path), report, t, clip.dimensions, clip.image_quality,

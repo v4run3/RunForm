@@ -329,6 +329,10 @@ def test_real_upload_no_person_and_authenticated_artifacts(local_client, tmp_pat
     assert all(metric["value"] is None for metric in report["biomechanical_metrics"].values())
     assert report["temporal_metrics"]["cadence_spm"] is None
     assert report["ml_assessment"]["status"] == "unavailable"
+    movement = report["ml_assessment"]["movement_comparison"]
+    assert movement["prediction_status"] == "unavailable"
+    assert movement["deviation_score"] is None and movement["unavailable_reason"]
+    assert movement["predicted_labels"] == [] and movement["prediction_probabilities"] == {}
     assert all(row["predicted_class"] is None for row in report["ml_assessment"]["predictions"])
     assert local_client.get(f"/api/analysis-progress/{progress_id}").json()["stage"] == "complete"
     json.dumps(report, allow_nan=False)
@@ -340,6 +344,7 @@ def test_real_upload_no_person_and_authenticated_artifacts(local_client, tmp_pat
     with ZipFile(io.BytesIO(data.content)) as archive:
         cached_report = json.loads(archive.read("analysis.json"))
         assert cached_report["ml_features"] == report["ml_features"]
+        assert cached_report["ml_assessment"]["movement_comparison"] == movement
         frames = list(csv.DictReader(io.StringIO(archive.read("frames.csv").decode())))
         points = list(csv.DictReader(io.StringIO(archive.read("landmarks.csv").decode())))
         assert len(frames) == 9 and len(points) == 9 * 33

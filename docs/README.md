@@ -13,6 +13,9 @@ Written artifacts that feed directly into the thesis:
 
 ## Phase II research workflow
 
+- [Running Posture Analysis Dataset and unsupervised protocol](running-posture-study.md)
+- [Dataset eligibility](../reports/dataset_audit.md) and [measured results](../reports/ml_experiments.md)
+
 - [Methods and Colab instructions](phase2-methodology.md)
 - [Repository audit](phase2-repository-audit.md) and [dataset audit](phase2-dataset-audit.md)
 - [Annotation guide](phase2-annotation-guide.md) and [experimental report](phase2-experimental-report.md)

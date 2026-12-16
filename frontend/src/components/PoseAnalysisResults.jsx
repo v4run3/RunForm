@@ -137,6 +137,54 @@ function PostureReview({ review }) {
   );
 }
 
+function MovementComparison({ comparison }) {
+  if (!comparison) return null;
+  if (comparison.prediction_status !== 'available') return (
+    <p>Movement comparison unavailable · {comparison.unavailable_reason}</p>
+  );
+  const quality = comparison.reliability_information;
+  const labels = {
+    right_knee_angle: 'Right knee angle',
+    right_hip_angle: 'Right trunk–thigh angle',
+    forward_lean: 'Forward trunk lean',
+  };
+  return (
+    <section aria-label="Experimental movement comparison">
+      <h3>Movement comparison · Experimental</h3>
+      <dl className="analysis-summary">
+        <div><dt>Deviation score</dt><dd>{format(comparison.deviation_score, 3)}</dd></div>
+        <div><dt>Training median</dt><dd>{format(comparison.reference_median, 3)}</dd></div>
+        <div><dt>Reference recordings</dt><dd>{comparison.reference_count}</dd></div>
+        <div><dt>Valid pose coverage</dt><dd>{pct(quality.valid_pose_coverage)}</dd></div>
+      </dl>
+      <p>Higher scores indicate movements less typical of the treadmill recordings used for training.
+        The median is a comparison point. There is no pass threshold or probability estimate.</p>
+      <p className="analysis-warning">{quality.limitations}</p>
+      <details>
+        <summary>Measurements behind the score</summary>
+        <p>Inputs are ordered by how much the score changes when each value is replaced
+          with its training mean. A positive difference means the replacement lowered the score.</p>
+        <div className="analysis-table">
+          <table>
+            <thead><tr><th>Input</th><th>Measured</th><th>Training mean</th><th>Coverage</th><th>Score difference</th></tr></thead>
+            <tbody>{comparison.supporting_features.map((feature) => {
+              const [metric, stat] = feature.name.split('.');
+              return <tr key={feature.name}>
+                <th scope="row" title={feature.definition}>{labels[metric] ?? metric} · {stat === 'std' ? 'SD' : 'mean'}</th>
+                <td>{format(feature.value)}°</td>
+                <td>{format(feature.reference_mean)}°</td>
+                <td>{pct(quality.metric_coverage[metric])}</td>
+                <td>{format(feature.score_difference, 4)}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+        <p>{comparison.model_name} · {comparison.model_version} · Dataset DOI {comparison.dataset_version}</p>
+      </details>
+    </section>
+  );
+}
+
 function MachineLearningAssessment({ assessment }) {
   const quality = assessment?.measurement_quality;
   const heading = 'Machine Learning Running-Form Assessment';
@@ -167,7 +215,8 @@ function MachineLearningAssessment({ assessment }) {
   const unavailable = assessment.predictions.filter((entry) => entry.status !== 'available');
   return <section className="glass-panel analysis-report">
     <h2>{heading}</h2>
-    {assessment.status === 'unavailable' && <p>No machine learning classifications are available for this review.</p>}
+    <MovementComparison comparison={assessment.movement_comparison} />
+    {assessment.status === 'unavailable' && <p>No supervised posture labels or class probabilities are available for this review.</p>}
     {available.length > 0 && <ul>{available.map(renderPrediction)}</ul>}
     {assessment.warnings.map((warning) => <p key={warning}>{warning}</p>)}
     {unavailable.length > 0 && <details><summary>Unavailable classifications</summary>
