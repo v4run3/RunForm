@@ -261,6 +261,8 @@ class MLPredictionResponse(BaseModel):
 
 
 class MovementFeatureResponse(BaseModel):
+    reference_difference: float | None = None
+    shap_contribution: float | None = None
     name: str
     unit: str
     definition: str
@@ -271,6 +273,9 @@ class MovementFeatureResponse(BaseModel):
 
 
 class MovementComparisonResponse(BaseModel):
+    feature_schema_version: str | None = None
+    reference_percentile: float | None = None
+    shap_baseline: float | None = None
     model_name: str | None
     model_version: str | None
     dataset_version: str

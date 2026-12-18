@@ -117,7 +117,7 @@ def split_data(table):
     return dev, test
 
 
-def main():
+def main(*, model_path=MODEL_PATH, reports=REPORTS):
     warnings.simplefilter("error", ConvergenceWarning)
     data = pd.read_csv(FEATURES, dtype={"filename_group": str}, float_precision="round_trip")
     dev, test = split_data(data)
@@ -144,10 +144,10 @@ def main():
         "reference_median": float(np.median(scores(pipeline, dev[NAMES].to_numpy(float)))),
         "score_type": "negative_sample_score" if selected == "Isolation Forest" else "standardized_reconstruction_mse",
     }
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(bundle, MODEL_PATH, compress=3)
-    digest = sha256(MODEL_PATH)
-    loaded = load_motion(MODEL_PATH, digest)
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(bundle, model_path, compress=3)
+    digest = sha256(model_path)
+    loaded = load_motion(model_path, digest)
     # Model, scaler and reference summary are frozen. Test rows enter only below.
     test_x = test[NAMES].to_numpy(float)
     np.testing.assert_allclose(scores(pipeline, test_x), scores(loaded["pipeline"], test_x),
@@ -188,10 +188,10 @@ def main():
             "test_with_cycles": int((test.cycles > 0).sum()),
         },
     }
-    REPORTS.mkdir(exist_ok=True)
-    write_json(REPORTS / "evaluation_results.json", summary)
+    reports.mkdir(exist_ok=True)
+    write_json(reports / "evaluation_results.json", summary)
     table = pd.DataFrame(comparison)
-    table.to_csv(REPORTS / "model_comparison.csv", index=False, lineterminator="\n")
+    table.to_csv(reports / "model_comparison.csv", index=False, lineterminator="\n")
     print(table.to_string(index=False))
     print("Reference artifact SHA-256", digest)
 

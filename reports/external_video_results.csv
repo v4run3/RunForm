@@ -1,0 +1,10 @@
+source,variant,http,seconds,peak_rss_mib,status,frames,duration,view,facing,pose,landmarks,multiple,available_inputs,prediction,score,reason
+arakawa-jogging,original,200,43.05,407.6,insufficient_data,345,11.511,unknown,unknown,0.0,0.0,46,0,unavailable,,The analysis did not establish a stable single-runner track.
+runners,original,200,67.11,456.8,insufficient_data,644,22.517000000000003,unknown,unknown,0.0,0.0,423,0,unavailable,,The analysis did not establish a stable single-runner track.
+treadmill-3ms-side,original,200,18.85,442.6,insufficient_data,299,9.976976976976978,unknown,unknown,0.0,0.0,135,0,unavailable,,The analysis did not establish a stable single-runner track.
+treadmill-3ms-side,left_crop,200,16.37,413.5,insufficient_data,299,9.976633333333336,unknown,unknown,0.0,0.0,107,0,unavailable,,The analysis did not establish a stable single-runner track.
+treadmill-3ms-side,mirror_crop,200,16.04,418.3,insufficient_data,299,9.976633333333336,unknown,unknown,0.0,0.0,105,0,unavailable,,The analysis did not establish a stable single-runner track.
+treadmill-3ms-side,occluded,200,16.49,389.4,insufficient_data,299,9.976633333333336,unknown,unknown,0.0,0.0,136,0,unavailable,,The analysis did not establish a stable single-runner track.
+treadmill-3ms-rear,original,200,19.65,411.6,measurements_only,301,10.043376710043377,oblique,unknown,0.9102990033222591,0.7129769455350852,2,0,unavailable,,This model does not support the camera view.
+treadmill-9ms-side,original,200,18.59,420.3,insufficient_data,295,9.84351017684351,unknown,unknown,0.0,0.0,292,0,unavailable,,The analysis did not establish a stable single-runner track.
+treadmill-walking,original,200,47.03,413.8,measurements_only,1063,42.52,oblique,unknown,0.7629350893697083,0.692266028107985,0,0,unavailable,,This model does not support the camera view.

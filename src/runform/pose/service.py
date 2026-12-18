@@ -311,6 +311,7 @@ def analyze_pose_video_file(
         brightness, contrast, sharpness = clip.image_quality.T
         coverage = observed.mean(axis=1)
         quality = {
+            "mean_landmark_coverage": float(coverage.mean()),
             "pose_detection_coverage": summary.detection_rate,
             "valid_pose_coverage": valid_pose / total,
             "interpolated_frame_count": int(np.count_nonzero(interpolated.any(axis=1))),
@@ -338,7 +339,9 @@ def analyze_pose_video_file(
                 "effective_processing_fps": total / elapsed, "extraction_fps": total / (extracted - started),
             },
             "quality_assessment": quality, "biomechanical_metrics": metrics, "temporal_metrics": timing,
-            "gait_cycles": {"count": len(cycles), "preview": cycles[:20], "normalized_knee_flexion": waveforms},
+            "gait_cycles": {"count": len(cycles), "preview": cycles[:20], "normalized_knee_flexion": waveforms,
+                            "same_foot_counts": {side: sum(c["side"] == side for c in cycles)
+                                                 for side in ("left", "right")}},
             "gait_events": {"count": len(events), "preview": events[:400]},
             "asymmetry_analysis": comparison,
             "time_series": plot_samples(t, features, coverage), "observations_detail": observations,

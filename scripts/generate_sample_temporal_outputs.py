@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
-import sys
 
 from runform.pose.service import analyze_pose_video_file
 

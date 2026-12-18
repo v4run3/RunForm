@@ -1,5 +1,7 @@
 # Docs
 
+Start with the [Phase III results and verification commands](../reports/phase3_completion.md). The [dataset audit](../reports/full_dataset_audit.md) and [blind annotation workflow](../reports/reference_validation.md) document the remaining research limits.
+
 Written artifacts that feed directly into the thesis:
 
 | File (planned) | Content | Phase |

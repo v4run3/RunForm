@@ -140,46 +140,56 @@ function PostureReview({ review }) {
 function MovementComparison({ comparison }) {
   if (!comparison) return null;
   if (comparison.prediction_status !== 'available') return (
-    <p>Movement comparison unavailable · {comparison.unavailable_reason}</p>
+    <div className="movement-unavailable">
+      <h3>Movement comparison unavailable</h3>
+      <p>{comparison.unavailable_reason}</p>
+      <p>The reference uses right-facing treadmill profiles with a clear view of the right leg and torso.</p>
+    </div>
   );
   const quality = comparison.reliability_information;
+  const shap = comparison.shap_baseline != null;
+  const signed = (value, digits) => value == null ? '—' : (value > 0 ? '+' : '') + format(value, digits);
   const labels = {
     right_knee_angle: 'Right knee angle',
     right_hip_angle: 'Right trunk–thigh angle',
     forward_lean: 'Forward trunk lean',
   };
   return (
-    <section aria-label="Experimental movement comparison">
-      <h3>Movement comparison · Experimental</h3>
+    <section aria-label="Experimental movement comparison" className="movement-comparison">
+      <h3>{comparison.model_name} · Experimental movement comparison</h3>
       <dl className="analysis-summary">
-        <div><dt>Deviation score</dt><dd>{format(comparison.deviation_score, 3)}</dd></div>
+        <div><dt>Raw deviation score</dt><dd>{format(comparison.deviation_score, 4)}</dd></div>
         <div><dt>Training median</dt><dd>{format(comparison.reference_median, 3)}</dd></div>
         <div><dt>Reference recordings</dt><dd>{comparison.reference_count}</dd></div>
         <div><dt>Valid pose coverage</dt><dd>{pct(quality.valid_pose_coverage)}</dd></div>
       </dl>
+      {comparison.reference_percentile != null && <p>Training reference percentile {format(comparison.reference_percentile)}.
+        This is the share of the {comparison.reference_count} training clips scoring at or below this recording, expressed on a 0–100 scale.</p>}
       <p>Higher scores indicate movements less typical of the treadmill recordings used for training.
         The median is a comparison point. There is no pass threshold or probability estimate.</p>
       <p className="analysis-warning">{quality.limitations}</p>
-      <details>
+      <details open>
         <summary>Measurements behind the score</summary>
-        <p>Inputs are ordered by how much the score changes when each value is replaced
-          with its training mean. A positive difference means the replacement lowered the score.</p>
+        {shap ? <p>SHAP contributions add to the training mean score of {format(comparison.shap_baseline, 4)}.
+          Positive values raise the score and negative values lower it. They describe the model, without establishing a cause.</p>
+          : <p>A positive score difference means replacing that input with its training mean lowered the score.</p>}
         <div className="analysis-table">
           <table>
-            <thead><tr><th>Input</th><th>Measured</th><th>Training mean</th><th>Coverage</th><th>Score difference</th></tr></thead>
+            <thead><tr><th>Input</th><th>Measured</th><th>Training mean</th><th>Difference</th><th>Coverage</th><th>{shap ? 'SHAP contribution' : 'Score difference'}</th></tr></thead>
             <tbody>{comparison.supporting_features.map((feature) => {
               const [metric, stat] = feature.name.split('.');
               return <tr key={feature.name}>
                 <th scope="row" title={feature.definition}>{labels[metric] ?? metric} · {stat === 'std' ? 'SD' : 'mean'}</th>
-                <td>{format(feature.value)}°</td>
-                <td>{format(feature.reference_mean)}°</td>
-                <td>{pct(quality.metric_coverage[metric])}</td>
-                <td>{format(feature.score_difference, 4)}</td>
+                <td data-label="Measured">{format(feature.value)}°</td>
+                <td data-label="Training mean">{format(feature.reference_mean)}°</td>
+                <td data-label="Difference">{signed(feature.reference_difference ?? feature.value - feature.reference_mean, 1)}°</td>
+                <td data-label="Coverage">{pct(quality.metric_coverage[metric])}</td>
+                <td data-label={shap ? 'SHAP contribution' : 'Score difference'}>{signed(shap ? feature.shap_contribution : feature.score_difference, 4)}</td>
               </tr>;
             })}</tbody>
           </table>
         </div>
-        <p>{comparison.model_name} · {comparison.model_version} · Dataset DOI {comparison.dataset_version}</p>
+        <p>{comparison.model_version} · {comparison.feature_schema_version} · Dataset DOI {comparison.dataset_version}</p>
       </details>
     </section>
   );
@@ -256,7 +266,7 @@ export default function PoseAnalysisResults({ result, token }) {
       <MultiplePeopleNotice quality={quality} framesAnalyzed={processing.frames_analyzed} />
       <PostureReview review={result.posture_review} />
       <section className="glass-panel analysis-report">
-        <h2><Activity size={19} /> Analysis summary</h2>
+        <h2><Activity size={19} /> Recording quality</h2>
         <p>{statusLabels[result.analysis_status]}</p>
         <dl className="analysis-summary">
           <div><dt>Duration</dt><dd>{format(video.duration_sec, 2)} s</dd></div>
@@ -268,6 +278,7 @@ export default function PoseAnalysisResults({ result, token }) {
           <div><dt>Facing direction</dt><dd>{result.running_direction.value}</dd></div>
           <div><dt>Pose detection</dt><dd>{pct(quality.pose_detection_coverage)}</dd></div>
           <div><dt>Valid pose coverage</dt><dd>{pct(quality.valid_pose_coverage)}</dd></div>
+          {quality.mean_landmark_coverage != null && <div><dt>Landmark coverage</dt><dd>{pct(quality.mean_landmark_coverage)}</dd></div>}
           <div><dt>Low-light frames</dt><dd>{pct(quality.low_light_fraction)}</dd></div>
           <div><dt>Low-sharpness frames</dt><dd>{pct(quality.low_sharpness_fraction)}</dd></div>
           <div><dt>Frames enhanced</dt><dd>{quality.enhanced_frames}</dd></div>
@@ -314,7 +325,9 @@ export default function PoseAnalysisResults({ result, token }) {
         {gait.status === 'estimated' ? (
           <dl className="analysis-summary">
             <div><dt>Cadence</dt><dd>{format(gait.cadence_spm)} steps/min</dd></div>
-            <div><dt>Complete cycles</dt><dd>{gait.valid_cycle_count}</dd></div>
+            <div><dt>Same-foot cycles</dt><dd>{gait.valid_cycle_count}</dd></div>
+            {result.gait_cycles.same_foot_counts && <div><dt>Left / right cycles</dt>
+              <dd>{result.gait_cycles.same_foot_counts.left} / {result.gait_cycles.same_foot_counts.right}</dd></div>}
             <div><dt>Step time</dt><dd>{time(gait.step_sec)}</dd></div>
             <div><dt>Stride time</dt><dd>{time(gait.stride_sec)}</dd></div>
             <div><dt>Stance time</dt><dd>{time(gait.stance_sec)} · {pct(gait.stance_fraction?.mean)}</dd></div>

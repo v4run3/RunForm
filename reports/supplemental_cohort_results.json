@@ -1,0 +1,367 @@
+{
+  "artifact_sha256": "50f5a5dc7fb6c162c02990d41530b43c2f6ea78fb3d024caf7de8955f4bf60fb",
+  "records": [
+    {
+      "recording_id": "d6a4b8fb-05fd-4db6-9e88-252df7754397",
+      "reason": null,
+      "score": 0.5169934283666822,
+      "first": 0.4978575813513974,
+      "last": 0.5300871336396664,
+      "masked": 0.5199994552757466
+    },
+    {
+      "recording_id": "2ca57d6e-3f1a-42a0-aab2-21b617818048",
+      "reason": null,
+      "score": 0.48803403172804527,
+      "first": 0.45162165369789425,
+      "last": 0.5252621127591561,
+      "masked": 0.48841983446744913
+    },
+    {
+      "recording_id": "011ce0d5-ec33-48ac-b101-5442fab108dd",
+      "reason": null,
+      "score": 0.5754276726186618,
+      "first": 0.5652910551152489,
+      "last": 0.5933287024605732,
+      "masked": 0.5809374106513595
+    },
+    {
+      "recording_id": "9c19d943-e1de-4adb-a537-9eda51a609a0",
+      "reason": null,
+      "score": 0.48717955928937523,
+      "first": 0.44435701494712987,
+      "last": 0.5109234885686773,
+      "masked": 0.48848169506572403
+    },
+    {
+      "recording_id": "5b176bf1-6409-4222-8a5f-6df540ac8dc0",
+      "reason": null,
+      "score": 0.5660405234801968,
+      "first": 0.5488683646730391,
+      "last": 0.5721150219587248,
+      "masked": 0.5640866333118836
+    },
+    {
+      "recording_id": "917c9241-cb21-4ec5-9ff1-c9940207d7a1",
+      "reason": null,
+      "score": 0.48235151123919356,
+      "first": 0.45710595309706276,
+      "last": 0.5260984170328984,
+      "masked": 0.4810923740125226
+    },
+    {
+      "recording_id": "0c1d3cde-d02b-4b16-8eff-b72c1550b24a",
+      "reason": null,
+      "score": 0.5905353530277166,
+      "first": 0.562402304811303,
+      "last": 0.5985421417639887,
+      "masked": 0.5796961729956099
+    },
+    {
+      "recording_id": "8072b180-0e2e-4f95-a324-73f028129357",
+      "reason": null,
+      "score": 0.5045516243397219,
+      "first": 0.47597840728228036,
+      "last": 0.5334630619018966,
+      "masked": 0.5045516243397219
+    },
+    {
+      "recording_id": "3e073b46-6b51-41dd-b595-b23b4d51807b",
+      "reason": null,
+      "score": 0.4612049914929325,
+      "first": 0.5040111938883224,
+      "last": 0.4321849233689431,
+      "masked": 0.4575521712465798
+    },
+    {
+      "recording_id": "061df3f3-06b2-4f4c-b7b6-1b1a1d98a449",
+      "reason": null,
+      "score": 0.47677464673531395,
+      "first": 0.5117809076017544,
+      "last": 0.4412060336417257,
+      "masked": 0.4753570645573745
+    },
+    {
+      "recording_id": "fe889c30-c323-4950-8649-accdcb16f699",
+      "reason": null,
+      "score": 0.556468878519453,
+      "first": 0.5394828410221627,
+      "last": 0.5587878120088378,
+      "masked": 0.5574317972459857
+    },
+    {
+      "recording_id": "46f36daa-7bf7-4a85-ab87-d9e79ec842c3",
+      "reason": null,
+      "score": 0.5064129850540449,
+      "first": 0.5656278708081213,
+      "last": 0.4000857892226048,
+      "masked": 0.5017886897988728
+    },
+    {
+      "recording_id": "fd2b2e29-a0bb-4e9e-80fd-1589add5787b",
+      "reason": null,
+      "score": 0.4564813075331882,
+      "first": 0.477146264570817,
+      "last": 0.42354912736960837,
+      "masked": 0.4553574061505586
+    },
+    {
+      "recording_id": "75027702-55e0-4996-9418-9440253e5a4a",
+      "reason": null,
+      "score": 0.4817653582995718,
+      "first": 0.5222342701114513,
+      "last": 0.4484761608828357,
+      "masked": 0.4846273025906209
+    },
+    {
+      "recording_id": "9f05f50c-add5-45ad-88f1-13536c28077c",
+      "reason": null,
+      "score": 0.552076818869628,
+      "first": 0.5579750355974455,
+      "last": 0.5434671721640101,
+      "masked": 0.5519202353592965
+    },
+    {
+      "recording_id": "2c224906-da2b-4180-bbc2-aa242bac42e3",
+      "reason": null,
+      "score": 0.4423140102491593,
+      "first": 0.5072009792457389,
+      "last": 0.4098799402281153,
+      "masked": 0.43801421976325416
+    },
+    {
+      "recording_id": "baed39ce-dce7-4bf4-af4d-28a22cf6fbb5",
+      "reason": null,
+      "score": 0.47128513572693875,
+      "first": 0.48503342698011154,
+      "last": 0.47323275048357955,
+      "masked": 0.47250045408169067
+    },
+    {
+      "recording_id": "e00b3bce-ae7a-42de-877e-18b63066afe9",
+      "reason": null,
+      "score": 0.5008930344759408,
+      "first": 0.5183636472581968,
+      "last": 0.4903867811035427,
+      "masked": 0.5008930344759408
+    },
+    {
+      "recording_id": "bc340d0b-6053-44ed-ba02-251345350184",
+      "reason": null,
+      "score": 0.5041061465940411,
+      "first": 0.5074302503234315,
+      "last": 0.5098422980027503,
+      "masked": 0.5015774780557373
+    },
+    {
+      "recording_id": "3abb9da5-6681-43f4-a020-8ceadc0ab84d",
+      "reason": null,
+      "score": 0.5104373476365275,
+      "first": 0.5089291214937013,
+      "last": 0.5084095926099352,
+      "masked": 0.5099204595191692
+    },
+    {
+      "recording_id": "6ae37fa9-bed8-4bb9-a4be-da69d40e0a0d",
+      "reason": null,
+      "score": 0.4947846931275591,
+      "first": 0.49694784476397347,
+      "last": 0.492560901569729,
+      "masked": 0.4944205569457929
+    },
+    {
+      "recording_id": "06c323f4-3599-4d64-8d61-607b45a59527",
+      "reason": null,
+      "score": 0.5467633411486615,
+      "first": 0.5457331566788239,
+      "last": 0.5360758486996131,
+      "masked": 0.5467633411486615
+    },
+    {
+      "recording_id": "fb0055a6-461f-4234-bf90-4c129ec5b4f5",
+      "reason": null,
+      "score": 0.5132953204263937,
+      "first": 0.49631008354963263,
+      "last": 0.5176362222192957,
+      "masked": 0.511470603655649
+    },
+    {
+      "recording_id": "d7c6e0f2-a29d-4d34-9ad3-5fec8433728d",
+      "reason": null,
+      "score": 0.5036531106251566,
+      "first": 0.46034006384654186,
+      "last": 0.5385054139194063,
+      "masked": 0.5053976704196568
+    },
+    {
+      "recording_id": "1023aef0-8557-44a5-b813-7d8d33cc6230",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "1babad36-cfa5-4404-a714-8182bb8584ec",
+      "reason": null,
+      "score": 0.43304025058646634,
+      "first": 0.4279022194688982,
+      "last": 0.44777965082754284,
+      "masked": 0.4339122346604516
+    },
+    {
+      "recording_id": "1c28506d-cb01-425e-b2fa-a5fdcad71d5c",
+      "reason": null,
+      "score": 0.45364329617949906,
+      "first": 0.452934912945714,
+      "last": 0.4595501112426999,
+      "masked": 0.45624528109829554
+    },
+    {
+      "recording_id": "e15b7747-9dea-4571-80b0-eaedefcc4c28",
+      "reason": null,
+      "score": 0.49039485745703193,
+      "first": 0.43155099281164316,
+      "last": 0.5271882094464568,
+      "masked": 0.4890867765818751
+    },
+    {
+      "recording_id": "98b957df-afee-4215-8d9a-badd0211b9f5",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "ae46e3a3-3713-4b1a-962e-4ff4e416fd7c",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "99309b94-3bd0-47a1-a5b7-0e774c3132af",
+      "reason": null,
+      "score": 0.43284995691726397,
+      "first": 0.4495766456706464,
+      "last": 0.5277262499616544,
+      "masked": 0.4368873459050613
+    },
+    {
+      "recording_id": "647307f8-f2cb-477f-bf94-e2d70ec91f0a",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "912a104a-e308-40dd-aea2-36b164880f2f",
+      "reason": null,
+      "score": 0.41496742793077185,
+      "first": 0.42700243828244117,
+      "last": 0.4475531139373974,
+      "masked": 0.4159394945529066
+    },
+    {
+      "recording_id": "20295ebc-ce1a-493d-a395-e7059210cf6b",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "8272afe7-eaa8-4eae-ae49-35eb675f6d13",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "cacabab4-103e-499e-818b-d30564b49150",
+      "reason": "The analysis did not establish a stable single-runner track.",
+      "score": null,
+      "first": null,
+      "last": null,
+      "masked": null
+    },
+    {
+      "recording_id": "cbd6606d-5617-4e4a-bb4b-ac7869c79e4f",
+      "reason": null,
+      "score": 0.4190930591118148,
+      "first": 0.4078893193684469,
+      "last": 0.42563283158403886,
+      "masked": 0.4184451129470981
+    },
+    {
+      "recording_id": "285d3811-e8a0-4c50-8c30-6a7ab4393c00",
+      "reason": null,
+      "score": 0.4097256309116518,
+      "first": 0.4139532306922532,
+      "last": 0.4106754430265227,
+      "masked": 0.4094007000449428
+    },
+    {
+      "recording_id": "5abf8fed-e334-4462-a473-af47617285ea",
+      "reason": null,
+      "score": 0.4462989173172208,
+      "first": 0.43539159625616175,
+      "last": 0.4669623871418479,
+      "masked": 0.44821517985337034
+    },
+    {
+      "recording_id": "73d9fe01-7bc2-463a-aaaf-660cb5d55716",
+      "reason": null,
+      "score": 0.41328965699447284,
+      "first": 0.40810063441992495,
+      "last": 0.43361274496285035,
+      "masked": 0.41026781979728033
+    },
+    {
+      "recording_id": "7b4fee15-d7a4-48b2-b20c-ec470c9765de",
+      "reason": null,
+      "score": 0.46493890611641925,
+      "first": 0.45389021158888126,
+      "last": 0.48126862544180704,
+      "masked": 0.465564474018582
+    },
+    {
+      "recording_id": "90421028-37b5-44a4-9f7d-07cdc1db88fd",
+      "reason": null,
+      "score": 0.5487850159481034,
+      "first": 0.525470565865198,
+      "last": 0.5562568704050397,
+      "masked": 0.5487850159481034
+    },
+    {
+      "recording_id": "22720d60-c2d8-4684-b6ea-9f17afc561fc",
+      "reason": null,
+      "score": 0.5802058582958536,
+      "first": 0.5821528345778552,
+      "last": 0.5743044585078675,
+      "masked": 0.5797045121481402
+    },
+    {
+      "recording_id": "8e2a944c-4dee-417b-8339-a7332d855884",
+      "reason": null,
+      "score": 0.4871534210604383,
+      "first": 0.4802105484964116,
+      "last": 0.4922466319488457,
+      "masked": 0.4837151500821647
+    }
+  ],
+  "eligible": 37,
+  "limitation": "Unknown participant identity. Overlap with development and historical test is possible.",
+  "first_last": {
+    "pairs": 37,
+    "rho": 0.4509246088193456
+  },
+  "score_masked": {
+    "pairs": 37,
+    "rho": 0.9959696538643906
+  }
+}

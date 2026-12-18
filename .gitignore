@@ -7,14 +7,50 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.ipynb_checkpoints/
+.tox/
+.coverage
+htmlcov/
+env/
+.venv-*/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+service-account*.json
+.aws/
 
 # --- Node & Frontend ---
-frontend/node_modules/
+node_modules/
 frontend/dist/
 frontend/.vite/
 *.local
 
 # --- Data & Media Storage ---
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.parquet
+*.mov
+*.MOV
+*.mp4
+*.avi
+*.webm
+*.mkv
+*.m4v
+*.joblib
+*.pkl
+review.json
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -24,7 +60,7 @@ data/user_media/
 data/videos/
 data/output/
 data/phase2/
-data/models/trained/*.joblib
+data/models/trained/
 data/online_clip_tests/inputs/
 data/online_clip_tests/prepared/
 data/online_clip_tests/results/
@@ -32,10 +68,17 @@ data/online_clip_tests/preview-contact-sheet.jpg
 *.db
 *.sqlite
 *.sqlite3
+*.db-*
+*.sqlite*-*
 .auth_secret
 data/.auth_secret
 
 # --- Logs ---
+*.tmp
+*.temp
+*.bak
+*~
+.cache/
 *.log
 backend.err.log
 backend.out.log

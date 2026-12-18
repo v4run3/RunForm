@@ -6,13 +6,14 @@ import hashlib
 import io
 import logging
 import os
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 from .features import eligibility, feature_schema
 from .inference import dependency_version
-from .posture_data import DOI
+from .posture_data import DOI, FEATURES
 
 MODEL_PATH = Path("data/models/trained/running_posture.joblib")
 VERSION = "runform-motion-1"
@@ -27,6 +28,8 @@ PACKAGES = ("scikit-learn", "joblib", "numpy", "scipy", "mediapipe", "opencv-con
 
 def restriction(report):
     features = report["ml_features"]
+    if features["camera_view"] == "side" and features["facing_direction"] == "left":
+        return "This model supports right-facing profiles only. Mirroring can change landmark assignments."
     issue = eligibility(features, GATES)
     if issue:
         return issue
@@ -65,6 +68,11 @@ def load_motion(path, digest):
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("Motion model checksum mismatch.")
+    return _deserialize(data)
+
+
+@lru_cache(maxsize=2)
+def _deserialize(data):
     import joblib
 
     bundle = joblib.load(io.BytesIO(data))
@@ -73,6 +81,36 @@ def load_motion(path, digest):
             or bundle["dependencies"] != {name: dependency_version(name) for name in PACKAGES}):
         raise ValueError("Incompatible model or preprocessing environment.")
     return bundle
+
+
+@lru_cache(maxsize=1)
+def _reference(data):
+    import csv
+
+    rows = csv.DictReader(io.StringIO(data.decode("utf8")))
+    return np.array([[float(row[name]) for name in NAMES] for row in rows
+                     if row["split"].startswith("fold") and not row["exclusion"]])
+
+
+def add_reference(result, bundle, x, score, details):
+    """Only explain against the exact aggregate table linked to this experiment."""
+    if not FEATURES.is_file():
+        return
+    data = FEATURES.read_bytes()
+    if hashlib.sha256(data).hexdigest() != "d81a256acece583d65b0cd475908d30352e144f4114b618a746a9b6dd2f3a546":
+        return
+    ref = _reference(data)
+    if bundle["reference_count"] != len(ref) or not np.allclose(bundle["pipeline"][0].mean_, ref.mean(axis=0)):
+        return
+    from .posture_explain import exact_shap
+
+    distribution = scores(bundle["pipeline"], ref)
+    baseline, contributions = exact_shap(bundle["pipeline"], ref, x)
+    result["reference_percentile"] = float(100 * np.mean(distribution <= score))
+    result["shap_baseline"] = baseline
+    for item in details:
+        item["shap_contribution"] = float(contributions[0, NAMES.index(item["name"])])
+    details.sort(key=lambda item: -abs(item["shap_contribution"]))
 
 
 def explain(bundle, x):
@@ -87,6 +125,7 @@ def explain(bundle, x):
         raise ValueError("Invalid score.")
     details = [
         {**entry, "value": float(x[0, i]), "reference_mean": float(pipeline[0].mean_[i]),
+         "reference_difference": float(x[0, i] - pipeline[0].mean_[i]),
          "standard_deviations": float(z[i]), "score_difference": float(sensitivity[i])}
         for i, entry in enumerate(bundle["schema"]["features"])
     ]
@@ -96,12 +135,15 @@ def explain(bundle, x):
 def motion_assessment(report):
     features = report["ml_features"]
     result = {
+        "feature_schema_version": features.get("version"),
+        "reference_percentile": None, "shap_baseline": None,
         "model_name": None, "model_version": None, "dataset_version": DOI,
         "prediction_status": "unavailable", "predicted_labels": [], "prediction_probabilities": {},
         "reliability_information": {
             "camera_view": features["camera_view"], **features["quality"],
-            "limitations": "Small treadmill sample with unverified participant linkage. "
-                           "The score cannot establish running quality or injury risk.",
+            "limitations": "Small right-facing treadmill reference with unverified participant linkage. "
+                           "Activity is not verified. Camera angle, occlusion and pace may affect results. "
+                           "This comparison cannot establish running quality or injury risk.",
         },
         "supporting_features": [], "unavailable_reason": None, "deviation_score": None,
         "reference_median": None, "reference_count": None, "score_type": None,
@@ -120,6 +162,7 @@ def motion_assessment(report):
                 return result
             x = np.array([[features["values"][key] for key in NAMES]], dtype=float)
             score, details = explain(bundle, x)
+            add_reference(result, bundle, x, score, details)
             result.update(
                 prediction_status="available", supporting_features=details, deviation_score=score,
                 **{key: bundle[key] for key in ("model_name", "model_version", "reference_median",

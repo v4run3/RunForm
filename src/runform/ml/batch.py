@@ -85,7 +85,7 @@ def process_manifest(manifest, cache, *, model_path, enhancement="none", keep_go
                 with ZipFile(archive) as export:
                     for name in ("frames", "landmarks"):
                         with export.open(f"{name}.csv") as stream:
-                            table = pd.read_csv(stream, low_memory=False)
+                            table = pd.read_csv(stream, low_memory=False, float_precision="round_trip")
                         for field, value in identity.items():
                             table[field] = value
                         table["camera_view"] = report["camera_view"]["value"]

@@ -1,0 +1,56 @@
+import { chromium } from '../data/processed/running_posture/browser/node_modules/playwright-core/index.mjs';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
+
+const sample = JSON.parse(readFileSync('reports/evaluation_results.json')).test_recordings[0];
+const browser = await chromium.launch({channel: 'chrome', headless: true});
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(pathToFileURL('data/processed/running_posture/blind_review/index.html').href);
+  await page.locator('#targets button').first().waitFor();
+  assert.equal(await page.locator('#targets button').count(), 6);
+  await page.waitForFunction(() => ready && image.naturalWidth > 0);
+  await page.locator('#next').click();
+  console.log('Blind review opened and advanced.');
+  await page.goto('http://127.0.0.1:5173');
+  const button = name => page.getByRole('button', {name, exact:true});
+  await button('Get Started Free').click();
+  await page.locator('#auth-name-input').fill('Local review');
+  await page.locator('input[type=email]').fill(randomUUID()+'@example.test');
+  await page.locator('input[type=password]').fill(randomUUID());
+  await page.locator('.btn-submit-auth').click();
+  await page.locator('#running-video-input').setInputFiles('data/raw/running_posture/'+sample.recording_id+'.mov');
+  const pending = page.waitForResponse(r => r.url().endsWith('/api/analyze-video'), {timeout: 480000});
+  await button('Analyze Form').click();
+  const response = await pending;
+  assert.equal(response.status(), 200);
+  const report = await response.json();
+  const result = report.ml_assessment.movement_comparison;
+  console.log('Live upload', result.prediction_status, result.deviation_score, result.unavailable_reason);
+  assert.equal(result.prediction_status, 'available');
+  assert.ok(Math.abs(result.deviation_score - sample.score) < 1e-6);
+  const panel = page.locator('.movement-comparison:visible');
+  await panel.waitFor();
+  assert.equal(await panel.locator('tbody tr').count(), 6);
+  assert.match(await panel.innerText(), /SHAP contribution/);
+  const downloaded = page.waitForEvent('download');
+  await button('Report JSON').click();
+  const file = await downloaded;
+  assert.deepEqual(JSON.parse(readFileSync(await file.path())).ml_assessment.movement_comparison, result);
+  await button('History').click();
+  await button('Open review').first().click();
+  await panel.waitFor();
+  assert.match(await panel.innerText(), /Isolation Forest/);
+  await page.setViewportSize({width:390,height:844});
+  const table = panel.locator('.analysis-table');
+  assert.ok(await table.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await table.locator('tbody tr').first().screenshot({path:'data/processed/running_posture/browser/mobile-row.png'});
+  assert.deepEqual(errors, []);
+  console.log('Rendered six inputs, SHAP, downloaded report, history and mobile layout.');
+} finally {
+  await browser.close();
+}

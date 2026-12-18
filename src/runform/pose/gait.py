@@ -143,7 +143,7 @@ def _has_observed_bounds(times, clearance, max_gap):
     )
 
 
-def _chains(episodes, timestamps, ground, cfg):
+def _chains(episodes, timestamps, ground, cfg, diagnostics=None):
     """Require alternating intervals and independently visible flight between contacts."""
     if not episodes:
         return []
@@ -170,11 +170,18 @@ def _chains(episodes, timestamps, ground, cfg):
             regular = max(previous_step, step) <= min(previous_step, step) * cfg.max_adjacent_step_ratio
         else:
             regular = True
-        if (prior["side"] != current["side"] and cfg.min_step_sec <= step <= cfg.max_step_sec
-                and clear.any() and observed and continuous
-                and (current["contact_sec"] - prior["toe_off_sec"]) <= cfg.max_flight_interval_sec
-                and regular
-                and current["stance_sec"] < step and prior["stance_sec"] < step):
+        checks = {
+            "alternation": prior["side"] != current["side"],
+            "step_duration": cfg.min_step_sec <= step <= cfg.max_step_sec,
+            "visible_flight": clear.any(), "foot_observations": observed,
+            "sampling": continuous, "regularity": regular,
+            "flight_duration": current["contact_sec"] - prior["toe_off_sec"] <= cfg.max_flight_interval_sec,
+            "stance_duration": current["stance_sec"] < step and prior["stance_sec"] < step,
+        }
+        if diagnostics is not None:
+            for name, passed in checks.items():
+                diagnostics[name] = diagnostics.get(name, 0) + int(not passed)
+        if all(checks.values()):
             chains[-1].append(current)
         else:
             chains.append([current])
@@ -195,10 +202,12 @@ def analyze_gait(points, timestamps, features, view, direction, cfg=None):
         reason = f"Requires at least {cfg.minimum_hz:g} effective frames per second."
     else:
         episodes, ground = _episodes(points, timestamps, cfg, 1 if direction == "right" else -1)
-        chains = _chains(episodes, timestamps, ground, cfg)
+        failed = {}
+        chains = _chains(episodes, timestamps, ground, cfg, failed)
         if ground:
             evidence = {key: value for key, value in ground.items() if key != "clearance_traces"}
-        evidence.update(candidate_stance_episodes=len(episodes), accepted_sequences=len(chains))
+        evidence.update(candidate_stance_episodes=len(episodes), accepted_sequences=len(chains),
+                        failed_transition_checks=failed)
         for sequence, chain in enumerate(chains):
             for step_number, episode in enumerate(chain):
                 side = episode["side"]

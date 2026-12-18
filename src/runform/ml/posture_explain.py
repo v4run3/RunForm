@@ -5,13 +5,11 @@ import math
 import os
 
 import numpy as np
-import pandas as pd
 
 from .batch import write_json
 from .inference import sha256
 from .motion import MODEL_PATH, NAMES, load_motion, scores
 from .posture_data import FEATURES
-from .posture_trial import REPORTS, split_data
 
 
 def exact_shap(pipeline, background, samples):
@@ -33,6 +31,10 @@ def exact_shap(pipeline, background, samples):
 
 
 def main():
+    import pandas as pd
+
+    from .posture_trial import REPORTS, split_data
+
     report = json.loads((REPORTS / "evaluation_results.json").read_bytes())
     digest = os.getenv("RUNFORM_MOTION_SHA256")
     if digest != report["artifact_sha256"] or sha256(FEATURES) != report["feature_sha256"]:

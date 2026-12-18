@@ -1017,6 +1017,19 @@
 .analysis-report ul { padding-left: 1.35rem; }
 .analysis-report details { margin-top: 10px; }
 .analysis-report .analysis-warning { color: var(--accent-amber); }
+.movement-comparison, .movement-unavailable { border-inline-start: 3px solid var(--accent-cyan); padding: 4px 12px; min-width: 0; }
+.movement-unavailable { border-color: var(--accent-amber); }
+.movement-comparison .analysis-summary dd { color: var(--accent-cyan); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.movement-comparison td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.movement-comparison summary { cursor: pointer; font-weight: 600; }
+.pose-results > .analysis-report { min-width: 0; }
+@media (max-width: 760px) {
+  .movement-comparison .analysis-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .movement-comparison .analysis-table :is(table, tbody, tr, th) { display: block; min-width: 0; }
+  .movement-comparison .analysis-table th { background: var(--bg-card); margin-top: 10px; }
+  .movement-comparison .analysis-table td { display: flex; justify-content: space-between; padding-block: 5px; }
+  .movement-comparison td::before { content: attr(data-label); }
+}
 .runner-notice { display: flex; gap: 12px; padding: 16px; border-inline-start: 3px solid var(--accent-amber); }
 .runner-notice > svg { flex-shrink: 0; color: var(--accent-amber); }
 .runner-notice h2 { font-size: 1rem; }

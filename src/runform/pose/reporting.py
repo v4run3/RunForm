@@ -41,7 +41,7 @@ def observations_for(metrics, timing, comparison):
         observations.append({
             "kind": "estimate", "metric": "cadence_spm",
             "text": f'Alternating contact estimates gave {timing["cadence_spm"]:.1f} steps/min '
-                    f'across {timing["valid_cycle_count"]} complete cycles.',
+                    f'across {timing["valid_cycle_count"]} same-foot cycles, counting both sides.',
         })
     if comparison["status"] == "available":
         observations.append({
@@ -83,6 +83,32 @@ def posture_review_for(report, features, timestamps):
                 "example_time_sec": float(timestamps[example]),
                 "suggestion": suggestion,
             })
+        if view["value"] == "side":
+            for joint, suggestion in (
+                ("knee", "Check the bend and extension through several strides. Compare between sides only at matching phases."),
+                ("elbow", "Watch the arm swing at the same pace. A wrist hidden behind the torso can change this projected angle."),
+            ):
+                evidence = []
+                for side in ("left", "right"):
+                    metric = metrics[f"{side}_{joint}_angle"]
+                    if metric["reliability"] != "high_coverage" or metric["valid_sample_count"] < 5:
+                        continue
+                    stats = metric["statistics"]
+                    evidence.append(f"{side.title()} mean {stats['mean']:.1f}°, excursion "
+                                    f"{stats['range_of_motion']:.1f}° ({metric['coverage']:.0%} coverage).")
+                if evidence and timestamps[-1] - timestamps[0] >= 1:
+                    recommendations.append({"metric": f"{joint}_movement", "title": f"Projected {joint} movement",
+                                            "evidence": " ".join(evidence), "suggestion": suggestion})
+            timing = report["temporal_metrics"]
+            if timing["status"] == "estimated":
+                recommendations.append({
+                    "metric": "estimated_timing", "title": "Cadence and gait timing",
+                    "evidence": f"Estimated {timing['cadence_spm']:.1f} steps/min. Mean stance "
+                                f"{timing['stance_sec']['mean']:.3f} s and swing {timing['swing_sec']['mean']:.3f} s "
+                                f"over {timing['valid_cycle_count']} same-foot cycles.",
+                    "suggestion": "Check the contact markers against the video. Only accepted intervals contribute. "
+                                  "Short sequences may differ from the full recording.",
+                })
         phase = report["asymmetry_analysis"]
         if phase["status"] == "available":
             cycles = phase["valid_cycles"]
