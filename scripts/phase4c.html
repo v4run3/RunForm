@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>RunForm · Independent review</title>
+<style>
+body{margin:0;background:#11212e;color:#edf6fa;font:16px/1.45 system-ui;display:flex;justify-content:center;gap:2rem;flex-wrap:wrap}
+canvas{height:auto;width:auto;max-height:96vh;max-width:95vw;align-self:flex-start;cursor:crosshair;margin:2vh 0}
+main{max-width:410px;padding:1rem}button,input,select{font:inherit;padding:7px;border-radius:5px;border:0;margin:4px;background:white;color:#132733}button{cursor:pointer;background:#8fe7cf}h2{margin:0}small{color:#c1d6e2}#pos{font-weight:bold}label{display:block}input[type=range]{width:95%}
+</style>
+<canvas id="photo"></canvas><main><h2>Independent review</h2>
+<label>Reviewer code <input id="who" size="12"></label>
+<select id="clip"><option>A</option><option>B</option></select>
+<button id="back">←</button><span id="pos"></span><button id="next">→</button>
+<input id="seek" type="range" min="0" max="299" value="0">
+<label>Anatomical side <select id="side"><option>left</option><option>right</option></select></label>
+<label>Event <select id="eventType"><option value="">Unreviewed</option><option value="none">No event</option><option value="initial_contact">Initial contact</option><option value="toe_off">Toe-off</option><option value="unclear">Unclear</option><option value="unobservable">Unobservable</option></select></label>
+<small>First frame of visible shoe contact or first airborne frame after stance. Use unclear if side or timing is ambiguous.</small>
+<label>Foot midpoint vs hip midpoint at contact, along travel
+<select id="pattern"><option value="">Unreviewed</option><option>ahead</option><option>level</option><option>behind</option><option>unclear</option><option>unobservable</option></select></label>
+<label>Other observable patterns <input id="notes" placeholder="Optional notes"></label>
+<p>Click landmarks in the photo. Use the selected side unless marked opposite. Skip hidden points.</p>
+<select id="joint"></select><button id="erase">Clear point</button>
+<p id="progress"></p><button id="save">Save JSON</button>
+<label>Resume from JSON <input type="file" id="load" accept=".json"></label>
+<small>Save before closing. Arrow keys step frames. No-event + next records one reviewed side.</small>
+<button id="none">No event + next</button>
+<script>
+const pilot=document.body.hasAttribute('data-pilot');
+const protocol=pilot?'4d-pilot-v1':'4c-v1';
+const inWindow=i=>!pilot||(i>=180&&i<=269);
+const $=id=>document.getElementById(id), c=$('photo'), ctx=c.getContext('2d');
+const names=['hip','knee','ankle','shoulder','elbow','wrist','heel','toe','opposite_hip','opposite_shoulder'];
+names.forEach(n=>$('joint').add(new Option(n,n)));
+let rows={}, img, ready=false;
+const key=()=>[$('clip').value,$('seek').value,$('side').value].join('/');
+const current=()=>rows[key()]??={event:'',pattern:'',notes:'',points:{}};
+function paint(){
+ if(!ready)return;
+ ctx.drawImage(img,0,0);
+ if(!inWindow(+$('seek').value))return;
+ for(let [n,[x,y]] of Object.entries(current().points)){
+ ctx.fillStyle=n===$('joint').value?'yellow':'cyan';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();
+ ctx.font='bold 26px sans-serif';ctx.strokeText(n,x+10,y);ctx.fillText(n,x+10,y)}
+}
+function count(){ $('progress').textContent=Object.values(rows).filter(r=>r.event).length+' / '+(pilot?360:1200)+' side-frames reviewed' }
+function show(){
+ const active=inWindow(+$('seek').value);
+ for(const id of ['eventType','pattern','notes','erase','none'])$(id).disabled=!active;
+ const r=active?current():{event:'',pattern:'',notes:''}; $('eventType').value=r.event;$('pattern').value=r.pattern;$('notes').value=r.notes;
+ $('pos').textContent=$('seek').value+' · '+(Number($('seek').value)/30).toFixed(3)+' s';
+ if(!active)$('pos').textContent+=' · context only';
+ count();ready=false;ctx.clearRect(0,0,c.width,c.height);
+ const next=new Image();img=next;next.onload=()=>{if(img!==next)return;c.width=img.width;c.height=img.height;ready=true;paint()};
+ next.src=$('clip').value+$('seek').value+'.jpg'
+}
+for(const id of ['clip','side','seek'])$(id).oninput=show;
+for(const [id,k] of [['eventType','event'],['pattern','pattern'],['notes','notes']])$(id).oninput=()=>{current()[k]=$(id).value;count()};
+function step(d){$('seek').value=+ $('seek').value+d;show()}
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('none').onclick=()=>{current().event='none';current().pattern='';step(1)};
+document.onkeydown=e=>{if(!['INPUT','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)};
+c.onclick=e=>{if(!ready||!inWindow(+$('seek').value))return;current().points[$('joint').value]=[e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight];paint()};
+$('joint').onchange=paint;$('erase').onclick=()=>{delete current().points[$('joint').value];paint()};
+$('save').onclick=()=>{if(!$('who').value.trim())return alert('Enter reviewer code');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({protocol,reviewer:$('who').value,rows,cursor:key()})],{type:'application/json'}));a.download=pilot?'pilot-review.json':'review.json';a.click()};
+$('load').onchange=async e=>{
+ try{
+ const v=JSON.parse(await e.target.files[0].text());
+ if(v.protocol!==protocol||!v.reviewer||!v.rows||Object.keys(v.rows).some(k=>!inWindow(+k.split('/')[1])))throw Error();
+ const [clip,frame,side]=(v.cursor||'A/0/left').split('/');
+ rows=v.rows;$('who').value=v.reviewer;$('clip').value=clip;$('seek').value=frame;$('side').value=side;show()
+ }catch{alert('Select a JSON saved by this review version.')}
+};
+if(pilot){$('seek').min=165;$('seek').max=284;$('seek').value=180}
+show()
+</script></main></html>

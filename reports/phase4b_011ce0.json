@@ -1,0 +1,669 @@
+{
+  "status": "experimental_unvalidated",
+  "source": "011ce0d5-ec33-48ac-b101-5442fab108dd.mov",
+  "view": {
+    "value": "side",
+    "automatic_value": "side",
+    "source": "automatic",
+    "confidence": 1.0,
+    "evidence_frames": 300,
+    "frame_votes": {
+      "side": 300
+    },
+    "changed": false
+  },
+  "direction": "right",
+  "video": {
+    "width": 1056,
+    "height": 1872,
+    "fps": 30.0,
+    "reported_fps": 30.0,
+    "effective_sampling_hz": 30.000000000000107,
+    "reported_frame_count": 870,
+    "decoded_frames": 300,
+    "duration_sec": 10.0,
+    "timestamp_source": "decoder_presentation_time",
+    "timestamp_fallback_frames": 0,
+    "irregular_frame_intervals": false,
+    "rotation_metadata_deg": 0.0,
+    "overlay_fps": 30.0
+  },
+  "warnings": [
+    "Frame-limited research mode was requested."
+  ],
+  "limitations": [
+    "Measurements are 2D projections. Camera tilt, perspective, and landmark error affect results.",
+    "Timing uses experimental near-ground and flight estimates for steady side views. Running gait may be unavailable in usable clips.",
+    "Camera motion and people missed by the pose detector may affect tracking and displacement."
+  ],
+  "experimental_settings": {
+    "gait": {
+      "minimum_hz": 24.0,
+      "ground_quantile": 0.94,
+      "ground_window_sec": 1.6,
+      "contact_band_torso": 0.065,
+      "release_band_torso": 0.1,
+      "min_step_sec": 0.19,
+      "max_step_sec": 0.65,
+      "min_stance_sec": 0.075,
+      "max_stance_sec": 0.4,
+      "min_forward_excursion_torso": 0.2,
+      "max_unobserved_span_sec": 0.095,
+      "max_flight_interval_sec": 0.22,
+      "max_adjacent_step_ratio": 1.45,
+      "min_flight_pairs": 2,
+      "min_cycles_per_side": 2,
+      "cycle_points": 101
+    },
+    "max_duration_ratio": 1.15,
+    "min_pairs": 2,
+    "min_pattern_contacts": 3,
+    "ahead_fraction": 0.75,
+    "max_spacing_ratio": 1.5
+  },
+  "event_evidence": {
+    "median_ground_y_px": {
+      "left": 1546.6091535010141,
+      "right": 1565.1251153752037
+    },
+    "torso_scale_px": 383.8519812939945,
+    "candidate_stance_episodes": 23,
+    "accepted_sequences": 3,
+    "failed_transition_checks": {
+      "alternation": 2,
+      "step_duration": 2,
+      "visible_flight": 4,
+      "foot_observations": 0,
+      "sampling": 0,
+      "regularity": 3,
+      "flight_duration": 3,
+      "stance_duration": 4
+    }
+  },
+  "events": [
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 129,
+      "timestamp": 4.3,
+      "sequence": 0,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 139,
+      "timestamp": 4.633333333333333,
+      "sequence": 0,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "left",
+      "frame": 142,
+      "timestamp": 4.733333333333333,
+      "sequence": 0,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "left",
+      "frame": 149,
+      "timestamp": 4.966666666666667,
+      "sequence": 0,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 153,
+      "timestamp": 5.1,
+      "sequence": 0,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 156,
+      "timestamp": 5.2,
+      "sequence": 0,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "left",
+      "frame": 165,
+      "timestamp": 5.5,
+      "sequence": 1,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "left",
+      "frame": 172,
+      "timestamp": 5.733333333333333,
+      "sequence": 1,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 175,
+      "timestamp": 5.833333333333333,
+      "sequence": 1,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 182,
+      "timestamp": 6.066666666666666,
+      "sequence": 1,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "left",
+      "frame": 188,
+      "timestamp": 6.266666666666667,
+      "sequence": 1,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "left",
+      "frame": 197,
+      "timestamp": 6.566666666666666,
+      "sequence": 1,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 198,
+      "timestamp": 6.6,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 204,
+      "timestamp": 6.8,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "left",
+      "frame": 210,
+      "timestamp": 7.0,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "left",
+      "frame": 217,
+      "timestamp": 7.233333333333333,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 221,
+      "timestamp": 7.366666666666666,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 227,
+      "timestamp": 7.566666666666666,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "left",
+      "frame": 233,
+      "timestamp": 7.766666666666667,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "left",
+      "frame": 242,
+      "timestamp": 8.066666666666666,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 243,
+      "timestamp": 8.1,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 250,
+      "timestamp": 8.333333333333334,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "left",
+      "frame": 256,
+      "timestamp": 8.533333333333333,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "left",
+      "frame": 265,
+      "timestamp": 8.833333333333334,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "initial_contact",
+      "side": "right",
+      "frame": 267,
+      "timestamp": 8.9,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    },
+    {
+      "type": "toe_off",
+      "side": "right",
+      "frame": 270,
+      "timestamp": 9.0,
+      "sequence": 2,
+      "status": "estimated",
+      "flags": [],
+      "method": "experimental_ground_band",
+      "local_frame_spacing_ms": 33.33
+    }
+  ],
+  "strides": [
+    {
+      "side": "right",
+      "sequence": 0,
+      "contact_frame": 129,
+      "toe_off_frame": 139,
+      "end_frame": 153,
+      "stride_sec": 0.7999999999999998,
+      "stance_sec": 0.33333333333333304,
+      "swing_sec": 0.4666666666666668,
+      "flags": [],
+      "cadence_spm": 150.00000000000003,
+      "foot_offset_torso": 0.46130291287332503,
+      "trunk_lean_deg": 9.38093091713921,
+      "knee_flexion_deg": 30.11176667313498,
+      "elbow_angle_deg": 101.43829935961925,
+      "missing_metrics": []
+    },
+    {
+      "side": "left",
+      "sequence": 1,
+      "contact_frame": 165,
+      "toe_off_frame": 172,
+      "end_frame": 188,
+      "stride_sec": 0.7666666666666666,
+      "stance_sec": 0.2333333333333334,
+      "swing_sec": 0.5333333333333332,
+      "flags": [],
+      "cadence_spm": 156.52173913043478,
+      "foot_offset_torso": 0.2283793674489402,
+      "trunk_lean_deg": 9.099941465469636,
+      "knee_flexion_deg": 34.84309064534284,
+      "elbow_angle_deg": null,
+      "missing_metrics": [
+        "elbow_angle_deg"
+      ]
+    },
+    {
+      "side": "right",
+      "sequence": 2,
+      "contact_frame": 198,
+      "toe_off_frame": 204,
+      "end_frame": 221,
+      "stride_sec": 0.7666666666666666,
+      "stance_sec": 0.20000000000000018,
+      "swing_sec": 0.5666666666666664,
+      "flags": [],
+      "cadence_spm": 156.52173913043478,
+      "foot_offset_torso": 0.3953058063341616,
+      "trunk_lean_deg": 3.8865678124677845,
+      "knee_flexion_deg": 31.78783046032126,
+      "elbow_angle_deg": 108.40223886649756,
+      "missing_metrics": []
+    },
+    {
+      "side": "left",
+      "sequence": 2,
+      "contact_frame": 210,
+      "toe_off_frame": 217,
+      "end_frame": 233,
+      "stride_sec": 0.7666666666666666,
+      "stance_sec": 0.2333333333333334,
+      "swing_sec": 0.5333333333333332,
+      "flags": [],
+      "cadence_spm": 156.52173913043478,
+      "foot_offset_torso": 0.32223033561814396,
+      "trunk_lean_deg": 6.458240301275648,
+      "knee_flexion_deg": 33.700733067501346,
+      "elbow_angle_deg": null,
+      "missing_metrics": [
+        "elbow_angle_deg"
+      ]
+    },
+    {
+      "side": "right",
+      "sequence": 2,
+      "contact_frame": 221,
+      "toe_off_frame": 227,
+      "end_frame": 243,
+      "stride_sec": 0.7333333333333334,
+      "stance_sec": 0.20000000000000018,
+      "swing_sec": 0.5333333333333332,
+      "flags": [],
+      "cadence_spm": 163.63636363636363,
+      "foot_offset_torso": 0.43713748945079506,
+      "trunk_lean_deg": 3.9921789148110403,
+      "knee_flexion_deg": 32.06818187398676,
+      "elbow_angle_deg": 112.32814683833271,
+      "missing_metrics": []
+    },
+    {
+      "side": "left",
+      "sequence": 2,
+      "contact_frame": 233,
+      "toe_off_frame": 242,
+      "end_frame": 256,
+      "stride_sec": 0.7666666666666666,
+      "stance_sec": 0.2999999999999998,
+      "swing_sec": 0.4666666666666668,
+      "flags": [],
+      "cadence_spm": 156.52173913043478,
+      "foot_offset_torso": 0.41506178469478,
+      "trunk_lean_deg": 7.886219807564534,
+      "knee_flexion_deg": 42.560220755846615,
+      "elbow_angle_deg": null,
+      "missing_metrics": [
+        "elbow_angle_deg"
+      ]
+    },
+    {
+      "side": "right",
+      "sequence": 2,
+      "contact_frame": 243,
+      "toe_off_frame": 250,
+      "end_frame": 267,
+      "stride_sec": 0.8000000000000007,
+      "stance_sec": 0.23333333333333428,
+      "swing_sec": 0.5666666666666664,
+      "flags": [],
+      "cadence_spm": 149.99999999999986,
+      "foot_offset_torso": 0.4991485225121135,
+      "trunk_lean_deg": 5.8488257244432225,
+      "knee_flexion_deg": 30.539989781688973,
+      "elbow_angle_deg": 102.93431645542776,
+      "missing_metrics": []
+    }
+  ],
+  "session": {
+    "accepted_strides": 7,
+    "candidate_strides": 7,
+    "cadence_spm": 155.55555555555554,
+    "measurements": {
+      "foot_offset_torso": {
+        "count": 7,
+        "statistics": {
+          "mean": 0.3940808884188942,
+          "median": 0.41506178469478,
+          "min": 0.2283793674489402,
+          "max": 0.4991485225121135,
+          "std": 0.08491430438144021,
+          "range_of_motion": 0.27076915506317334,
+          "peak_absolute": 0.4991485225121135
+        }
+      },
+      "trunk_lean_deg": {
+        "count": 7,
+        "statistics": {
+          "mean": 6.650414991881583,
+          "median": 6.458240301275648,
+          "min": 3.8865678124677845,
+          "max": 9.38093091713921,
+          "std": 2.082843435695343,
+          "range_of_motion": 5.494363104671425,
+          "peak_absolute": 9.38093091713921
+        }
+      },
+      "knee_flexion_deg": {
+        "count": 7,
+        "statistics": {
+          "mean": 33.658830465403256,
+          "median": 32.06818187398676,
+          "min": 30.11176667313498,
+          "max": 42.560220755846615,
+          "std": 3.94567774047676,
+          "range_of_motion": 12.448454082711635,
+          "peak_absolute": 42.560220755846615
+        }
+      },
+      "elbow_angle_deg": {
+        "count": 4,
+        "statistics": {
+          "mean": 106.27575037996931,
+          "median": 105.66827766096266,
+          "min": 101.43829935961925,
+          "max": 112.32814683833271,
+          "std": 4.350849607229318,
+          "range_of_motion": 10.889847478713463,
+          "peak_absolute": 112.32814683833271
+        }
+      },
+      "stride_sec": {
+        "count": 7,
+        "statistics": {
+          "mean": 0.7714285714285715,
+          "median": 0.7666666666666666,
+          "min": 0.7333333333333334,
+          "max": 0.8000000000000007,
+          "std": 0.021295885499998092,
+          "range_of_motion": 0.06666666666666732,
+          "peak_absolute": 0.8000000000000007
+        }
+      },
+      "stance_sec": {
+        "count": 7,
+        "statistics": {
+          "mean": 0.24761904761904777,
+          "median": 0.2333333333333334,
+          "min": 0.20000000000000018,
+          "max": 0.33333333333333304,
+          "std": 0.04665694748158414,
+          "range_of_motion": 0.13333333333333286,
+          "peak_absolute": 0.33333333333333304
+        }
+      },
+      "swing_sec": {
+        "count": 7,
+        "statistics": {
+          "mean": 0.5238095238095237,
+          "median": 0.5333333333333332,
+          "min": 0.4666666666666668,
+          "max": 0.5666666666666664,
+          "std": 0.03868589716493301,
+          "range_of_motion": 0.09999999999999964,
+          "peak_absolute": 0.5666666666666664
+        }
+      }
+    }
+  },
+  "paired_contacts": {
+    "foot_offset_torso": {
+      "pair_count": 2,
+      "contact_frames_left_right": [
+        [
+          210,
+          198
+        ],
+        [
+          233,
+          221
+        ]
+      ],
+      "left_minus_right": {
+        "mean": -0.04757558773601636,
+        "median": -0.04757558773601636,
+        "min": -0.07307547071601767,
+        "max": -0.022075704756015058,
+        "std": 0.025499882980001304,
+        "range_of_motion": 0.05099976596000261,
+        "peak_absolute": 0.07307547071601767
+      }
+    },
+    "trunk_lean_deg": {
+      "pair_count": 2,
+      "contact_frames_left_right": [
+        [
+          210,
+          198
+        ],
+        [
+          233,
+          221
+        ]
+      ],
+      "left_minus_right": {
+        "mean": 3.232856690780679,
+        "median": 3.232856690780679,
+        "min": 2.5716724888078635,
+        "max": 3.8940408927534937,
+        "std": 0.6611842019728151,
+        "range_of_motion": 1.3223684039456303,
+        "peak_absolute": 3.8940408927534937
+      }
+    },
+    "knee_flexion_deg": {
+      "pair_count": 2,
+      "contact_frames_left_right": [
+        [
+          210,
+          198
+        ],
+        [
+          233,
+          221
+        ]
+      ],
+      "left_minus_right": {
+        "mean": 6.202470744519971,
+        "median": 6.202470744519971,
+        "min": 1.9129026071800865,
+        "max": 10.492038881859855,
+        "std": 4.289568137339884,
+        "range_of_motion": 8.579136274679769,
+        "peak_absolute": 10.492038881859855
+      }
+    },
+    "elbow_angle_deg": {
+      "pair_count": 0,
+      "contact_frames_left_right": [],
+      "left_minus_right": null
+    }
+  },
+  "feedback": [
+    "Foot midpoint relative to pelvis at contact averaged 0.39 torso lengths across 7 of 7 accepted strides.",
+    "Foot midpoint appeared ahead of the pelvis in 7/7 contacts. Check the side view and adjacent frames for perspective and timing effects.",
+    "Forward trunk lean at contact averaged 6.65 deg across 7 of 7 accepted strides.",
+    "Knee flexion at contact averaged 33.66 deg across 7 of 7 accepted strides.",
+    "Elbow angle at contact averaged 106.28 deg across 4 of 7 accepted strides."
+  ]
+}

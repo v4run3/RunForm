@@ -1,0 +1,136 @@
+{
+  "status": "experimental_unvalidated",
+  "source": "a0071a49-5725-40a3-aa71-ca0a0ef66423.mov",
+  "view": {
+    "value": "side",
+    "automatic_value": "side",
+    "source": "automatic",
+    "confidence": 1.0,
+    "evidence_frames": 300,
+    "frame_votes": {
+      "side": 300
+    },
+    "changed": false
+  },
+  "direction": "right",
+  "video": {
+    "width": 1024,
+    "height": 1568,
+    "fps": 30.0,
+    "reported_fps": 30.0,
+    "effective_sampling_hz": 30.000000000000107,
+    "reported_frame_count": 870,
+    "decoded_frames": 300,
+    "duration_sec": 10.0,
+    "timestamp_source": "decoder_presentation_time",
+    "timestamp_fallback_frames": 0,
+    "irregular_frame_intervals": false,
+    "rotation_metadata_deg": 0.0,
+    "overlay_fps": 30.0
+  },
+  "warnings": [
+    "Frame-limited research mode was requested."
+  ],
+  "limitations": [
+    "Measurements are 2D projections. Camera tilt, perspective, and landmark error affect results.",
+    "Timing uses experimental near-ground and flight estimates for steady side views. Running gait may be unavailable in usable clips.",
+    "Camera motion and people missed by the pose detector may affect tracking and displacement."
+  ],
+  "experimental_settings": {
+    "gait": {
+      "minimum_hz": 24.0,
+      "ground_quantile": 0.94,
+      "ground_window_sec": 1.6,
+      "contact_band_torso": 0.065,
+      "release_band_torso": 0.1,
+      "min_step_sec": 0.19,
+      "max_step_sec": 0.65,
+      "min_stance_sec": 0.075,
+      "max_stance_sec": 0.4,
+      "min_forward_excursion_torso": 0.2,
+      "max_unobserved_span_sec": 0.095,
+      "max_flight_interval_sec": 0.22,
+      "max_adjacent_step_ratio": 1.45,
+      "min_flight_pairs": 2,
+      "min_cycles_per_side": 2,
+      "cycle_points": 101
+    },
+    "max_duration_ratio": 1.15,
+    "min_pairs": 2,
+    "min_pattern_contacts": 3,
+    "ahead_fraction": 0.75,
+    "max_spacing_ratio": 1.5
+  },
+  "event_evidence": {
+    "median_ground_y_px": {
+      "left": 1501.531143169403,
+      "right": 1506.0738702777514
+    },
+    "torso_scale_px": 255.39038401459166,
+    "candidate_stance_episodes": 0,
+    "accepted_sequences": 0,
+    "failed_transition_checks": {}
+  },
+  "events": [],
+  "strides": [],
+  "session": {
+    "accepted_strides": 0,
+    "candidate_strides": 0,
+    "cadence_spm": null,
+    "measurements": {
+      "foot_offset_torso": {
+        "count": 0,
+        "statistics": null
+      },
+      "trunk_lean_deg": {
+        "count": 0,
+        "statistics": null
+      },
+      "knee_flexion_deg": {
+        "count": 0,
+        "statistics": null
+      },
+      "elbow_angle_deg": {
+        "count": 0,
+        "statistics": null
+      },
+      "stride_sec": {
+        "count": 0,
+        "statistics": null
+      },
+      "stance_sec": {
+        "count": 0,
+        "statistics": null
+      },
+      "swing_sec": {
+        "count": 0,
+        "statistics": null
+      }
+    }
+  },
+  "paired_contacts": {
+    "foot_offset_torso": {
+      "pair_count": 0,
+      "contact_frames_left_right": [],
+      "left_minus_right": null
+    },
+    "trunk_lean_deg": {
+      "pair_count": 0,
+      "contact_frames_left_right": [],
+      "left_minus_right": null
+    },
+    "knee_flexion_deg": {
+      "pair_count": 0,
+      "contact_frames_left_right": [],
+      "left_minus_right": null
+    },
+    "elbow_angle_deg": {
+      "pair_count": 0,
+      "contact_frames_left_right": [],
+      "left_minus_right": null
+    }
+  },
+  "feedback": [
+    "No candidate stance passed the foot trajectory checks. Review foot visibility and motion."
+  ]
+}

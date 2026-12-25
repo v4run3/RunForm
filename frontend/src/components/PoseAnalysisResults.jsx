@@ -238,6 +238,56 @@ function MachineLearningAssessment({ assessment }) {
   </section>;
 }
 
+const contactMetrics = [
+  ['foot_offset_torso', 'Foot offset', ' torso lengths', 2],
+  ['trunk_lean_deg', 'Forward lean', '°', 1],
+  ['knee_flexion_deg', 'Knee flexion', '°', 1],
+  ['elbow_angle_deg', 'Elbow angle', '°', 1],
+];
+
+export function StrideReview({ review }) {
+  if (!review) return null;
+  const { session, feedback, strides, paired_contacts: paired } = review;
+  const comparisons = contactMetrics.filter(([key]) => paired[key].left_minus_right);
+  return <section className="glass-panel analysis-report stride-review">
+    <h2>Side-view stride review</h2>
+    <p className="analysis-warning">Experimental · Unvalidated estimates from 2D video. Camera angle and foot visibility affect these findings.</p>
+    {!session.accepted_strides ? <>
+      <h3>Insufficient evidence</h3>
+      <p>{feedback[0]}</p>
+      <p>Try a steady side view with one runner and both feet visible throughout.</p>
+    </> : <>
+      <dl className="analysis-summary">
+        <div><dt>Accepted strides</dt><dd>{session.accepted_strides} of {session.candidate_strides}</dd></div>
+        <div><dt>Cadence</dt><dd>{format(session.cadence_spm)} steps/min</dd></div>
+        {contactMetrics.map(([key, label, unit, digits]) => {
+          const m = session.measurements[key];
+          return <div key={key}><dt>{label} at contact</dt>
+            <dd>{m.count ? format(m.statistics.mean, digits) + unit : 'Unavailable'}</dd>
+            <dt>{m.count} measured contacts</dt></div>;
+        })}
+      </dl>
+      <p>Positive offset places the foot midpoint ahead of the pelvis. Values are averages at estimated initial contact.</p>
+      {feedback.filter(note => note.includes('appeared ahead')).map(note => <p key={note}>{note}</p>)}
+      <h3>Comparable contacts</h3>
+      {comparisons.length ? comparisons.map(([key, label, unit, digits]) =>
+        <p key={key}>{label} · left minus right {format(paired[key].left_minus_right.mean, digits)}{unit} across {paired[key].pair_count} pairs</p>
+      ) : <p>Too few comparable strides for a left–right comparison.</p>}
+    </>}
+    {!!strides.length && <details><summary>Inspect {strides.length} candidate strides</summary>
+      <div className="analysis-table"><table><thead><tr>
+        <th>Contact</th><th>Side</th><th>Frames</th><th>Duration</th>
+        {contactMetrics.map(([key,label]) => <th key={key}>{label}</th>)}<th>Evidence</th>
+      </tr></thead><tbody>{strides.map(s => <tr key={s.side+s.contact_frame}>
+        <td>{format(s.contact_sec,2)} s</td><td>{s.side}</td><td>{s.contact_frame}–{s.end_frame}</td>
+        <td>{format(s.stride_sec,2)} s</td>
+        {contactMetrics.map(([key,,unit,digits]) => <td key={key}>{s.flags.length || s[key]==null ? '—' : format(s[key],digits)+unit}</td>)}
+        <td>{s.flags.length ? 'Excluded · '+s.flags.join(', ').replaceAll('_',' ') : 'Accepted'}</td>
+      </tr>)}</tbody></table></div>
+    </details>}
+  </section>;
+}
+
 export default function PoseAnalysisResults({ result, token }) {
   const [downloadError, setDownloadError] = useState(null);
   if (!result?.biomechanical_metrics) return null;
@@ -264,6 +314,7 @@ export default function PoseAnalysisResults({ result, token }) {
   return (
     <div className="pose-results">
       <MultiplePeopleNotice quality={quality} framesAnalyzed={processing.frames_analyzed} />
+      <StrideReview review={result.stride_review} />
       <PostureReview review={result.posture_review} />
       <section className="glass-panel analysis-report">
         <h2><Activity size={19} /> Recording quality</h2>

@@ -30,6 +30,7 @@ from .metrics import (
     write_metrics_csv,
 )
 from .offline import extract_clip, render_overlay
+from .phase4b import live_review
 from .quality import AngleQualityConfig, ReliabilityConfig
 from .reporting import (
     finite_number,
@@ -366,6 +367,7 @@ def analyze_pose_video_file(
         report["ml_features"] = clip_features(report, features)
         report["ml_assessment"] = assess_ml(report["ml_features"], clip.metadata.get("duration_sec"))
         report["ml_assessment"]["movement_comparison"] = motion_assessment(report)
+        report["stride_review"] = live_review(report, events, cycles, t, features, measured)
         if export_path:
             notify("exporting_measurements", None, None)
             write_export(Path(export_path), report, t, clip.dimensions, clip.image_quality,
