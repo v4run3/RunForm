@@ -3,7 +3,6 @@ import hashlib
 import io
 from pathlib import Path
 from urllib.request import Request, urlopen
-from zipfile import ZipFile
 
 import cv2
 import numpy as np

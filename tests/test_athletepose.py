@@ -4,7 +4,7 @@ import zipfile
 import numpy as np
 import pytest
 
-from runform.ml.athletepose import Ranges, member, project, joints, agreement
+from runform.ml.athletepose import Ranges, agreement, joints, member, project
 
 
 class Response(io.BytesIO):

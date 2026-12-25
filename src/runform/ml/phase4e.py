@@ -9,9 +9,9 @@ from zipfile import ZipFile
 import numpy as np
 import pandas as pd
 
-from .posture_data import RAW, PROCESSED, inventory, verified
-from ..pose.phase4b import METRICS, review as review_clip
-
+from ..pose.phase4b import METRICS
+from ..pose.phase4b import review as review_clip
+from .posture_data import PROCESSED, RAW, inventory, verified
 
 ROOT = Path("data/processed/phase4e")
 QUALITY = ["mean_gray", "gray_std", "laplacian_variance", "valid_landmark_fraction"]

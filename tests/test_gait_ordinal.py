@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-from runform.ml.gait_ordinal import features, partition, probabilities, metrics, evaluate_future
+
+from runform.ml.gait_ordinal import evaluate_future, features, metrics, partition, probabilities
 
 
 def test_mapping_unions_recordings_and_people():
