@@ -49,8 +49,18 @@ frontend/.vite/
 *.mkv
 *.m4v
 *.joblib
+*.c3d
+*.C3D
 *.pkl
 review.json
+# Restricted derived records and locally retained author-question drafts
+reports/gait_audit.md
+reports/gait_inventory.csv
+reports/gait_groups.csv
+reports/gait_compatibility.json
+reports/athletepose3d_feasibility.md
+*-pilot.json
+*_overlay_*.jpg
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
