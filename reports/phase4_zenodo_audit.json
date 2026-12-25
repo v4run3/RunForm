@@ -1,0 +1,340 @@
+{
+  "audit_date": "2026-12-20",
+  "decision": "not_ready_for_q2e_training",
+  "reason_codes": [
+    "original_rgb_not_in_published_archives",
+    "video_optical_alignment_unverified",
+    "camera_projection_unverified",
+    "joint_center_mapping_unverified"
+  ],
+  "records": [
+    {
+      "record_id": 18399031,
+      "doi": "10.5281/zenodo.18399031",
+      "license": "cc-by-4.0",
+      "created": "2026-01-28T12:33:52.570180+00:00",
+      "api_url": "https://zenodo.org/api/records/18399031",
+      "files": [
+        {
+          "name": "01_participant_metadata.zip",
+          "bytes": 10315,
+          "checksum": "md5:394dda1748369c139bd9d2d5b86b8268",
+          "download_url": "https://zenodo.org/api/records/18399031/files/01_participant_metadata.zip/content"
+        },
+        {
+          "name": "02_marker_based_data.zip",
+          "bytes": 654188118,
+          "checksum": "md5:b86d930761d3cd85105376559f6e1880",
+          "download_url": "https://zenodo.org/api/records/18399031/files/02_marker_based_data.zip/content"
+        },
+        {
+          "name": "03_markerless_data.zip",
+          "bytes": 485784173,
+          "checksum": "md5:cb3a5d235bf847196466adac8281e754",
+          "download_url": "https://zenodo.org/api/records/18399031/files/03_markerless_data.zip/content"
+        },
+        {
+          "name": "04_ code_and_model_data.zip",
+          "bytes": 45392,
+          "checksum": "md5:99d4e165a3805fcc71e3e745fc95b741",
+          "download_url": "https://zenodo.org/api/records/18399031/files/04_%20code_and_model_data.zip/content"
+        }
+      ]
+    },
+    {
+      "record_id": 19720803,
+      "doi": "10.5281/zenodo.19720803",
+      "license": "cc-by-4.0",
+      "created": "2026-04-24T05:16:55.355890+00:00",
+      "api_url": "https://zenodo.org/api/records/19720803",
+      "files": [
+        {
+          "name": "01_participant_metadata.zip",
+          "bytes": 10315,
+          "checksum": "md5:394dda1748369c139bd9d2d5b86b8268",
+          "download_url": "https://zenodo.org/api/records/19720803/files/01_participant_metadata.zip/content"
+        },
+        {
+          "name": "02_markerbased_data.zip",
+          "bytes": 654187990,
+          "checksum": "md5:6438a2afd60c71f6ec6b07fd0a0f60e2",
+          "download_url": "https://zenodo.org/api/records/19720803/files/02_markerbased_data.zip/content"
+        },
+        {
+          "name": "03_markerless_data.zip",
+          "bytes": 485784479,
+          "checksum": "md5:611e13bf6299d5a1796cfb27ea3bc342",
+          "download_url": "https://zenodo.org/api/records/19720803/files/03_markerless_data.zip/content"
+        },
+        {
+          "name": "04_ code_and_model_data.zip",
+          "bytes": 45392,
+          "checksum": "md5:99d4e165a3805fcc71e3e745fc95b741",
+          "download_url": "https://zenodo.org/api/records/19720803/files/04_%20code_and_model_data.zip/content"
+        }
+      ]
+    }
+  ],
+  "archive_summaries": [
+    {
+      "record_id": 18399031,
+      "archive": "02_marker_based_data.zip",
+      "entries": 121,
+      "files": 99,
+      "extensions": {
+        ".trc": 99
+      },
+      "participants": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "record_id": 18399031,
+      "archive": "03_markerless_data.zip",
+      "entries": 358,
+      "files": 294,
+      "extensions": {
+        ".csv": 294
+      },
+      "participants": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "record_id": 19720803,
+      "archive": "02_markerbased_data.zip",
+      "entries": 121,
+      "files": 99,
+      "extensions": {
+        ".trc": 99
+      },
+      "participants": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    },
+    {
+      "record_id": 19720803,
+      "archive": "03_markerless_data.zip",
+      "entries": 358,
+      "files": 294,
+      "extensions": {
+        ".csv": 294
+      },
+      "participants": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ]
+    }
+  ],
+  "version_comparison": {
+    "normalized_member_sizes_and_crc32_equal": true,
+    "normalization": "Strip archive root and convert participant directory to integer; compare remaining paths, uncompressed sizes and CRC32. Whole large archives were not downloaded or MD5-verified."
+  },
+  "running_optical_participant_ids": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    11,
+    13,
+    14,
+    15,
+    16,
+    19,
+    21
+  ],
+  "sample_provenance": [
+    {
+      "record": 19720803,
+      "archive": "02_markerbased_data.zip",
+      "member": "02_markerbased_data/13/Walk_8km.trc",
+      "bytes": 15922648,
+      "crc32": 980654874,
+      "sha256": "4743c9baf4647d48a5cbfbe7b09f4e696621a0ef7c2e12ab20c33f6504502052",
+      "range_bytes_requested": 6632445,
+      "path": "data/processed/phase4/zenodo/p13_Walk_8km.trc"
+    },
+    {
+      "record": 19720803,
+      "archive": "03_markerless_data.zip",
+      "member": "03_markerless_data/13/side/Walk_8km.csv",
+      "bytes": 5641669,
+      "crc32": 2041817538,
+      "sha256": "6483d7a86bd94e90020e77e4ed19f950aaf689241b9e13d5aa4d223f5f9f89ce",
+      "range_bytes_requested": 1932903,
+      "path": "data/processed/phase4/zenodo/p13_Walk_8km.csv"
+    }
+  ],
+  "sample_inspection": {
+    "optical": {
+      "frames": 14596,
+      "marker_names": [
+        "LASI",
+        "RASI",
+        "LPSI",
+        "RPSI",
+        "C7",
+        "CLAV",
+        "T10",
+        "STRN",
+        "RBAK",
+        "LFHD",
+        "RFHD",
+        "LBHD",
+        "RBHD",
+        "LSHO",
+        "LELB",
+        "LUPA",
+        "LFRM",
+        "LFIN",
+        "LWRB",
+        "LWRA",
+        "RSHO",
+        "RELB",
+        "RUPA",
+        "RFRM",
+        "RFIN",
+        "RWRB",
+        "RWRA",
+        "LKNE",
+        "LTHI",
+        "LANK",
+        "LTIB",
+        "LTOE",
+        "LHEE",
+        "RKNE",
+        "RANK",
+        "RTIB",
+        "RTOE",
+        "RHEE",
+        "RTHI"
+      ],
+      "rate_hz": 120.0,
+      "units": "m",
+      "first_time": 0.0,
+      "last_time": 121.625,
+      "median_step_s": 0.008333000000000368,
+      "nonfinite_coordinates": 0,
+      "zero_triplets": 0
+    },
+    "markerless": {
+      "rows": 61982,
+      "columns": [
+        "frame",
+        "person",
+        "keypoint",
+        "x",
+        "y",
+        "confidence",
+        "subject_id",
+        "view_type",
+        "action_type",
+        "original_filename"
+      ],
+      "frame_min": 0,
+      "frame_max": 3645,
+      "unique_frames": 3646,
+      "unique_keypoints": 17,
+      "unique_person_indices": 1,
+      "nonfinite_numeric_values": 0
+    }
+  },
+  "small_archives_md5_verified": [
+    "01_participant_metadata.zip",
+    "04_ code_and_model_data.zip"
+  ],
+  "evaluation": {
+    "mediapipe_frames_processed": 0,
+    "matched_independent_frames": 0,
+    "mae_deg": null,
+    "rmse_deg": null,
+    "bias_deg": null,
+    "detection_coverage": null,
+    "status": "not_evaluable_no_original_rgb_and_unverified_alignment_projection"
+  },
+  "automated_tests": {
+    "command": "python -m pytest tests/test_phase3.py tests/test_cloud_paired.py tests/test_phase4_acquisition.py",
+    "passed": 13
+  }
+}

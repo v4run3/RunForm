@@ -1,0 +1,109 @@
+{
+  "video": {
+    "decoded_frames": 250,
+    "sampled_frames": 20,
+    "nominal_fps": 50.0,
+    "fallback_timestamps": 0,
+    "width": 3840,
+    "height": 2160,
+    "last_timestamp_s": 4.98
+  },
+  "model": {
+    "name": "MediaPipe Pose",
+    "version": "1.0.1",
+    "api": "tasks_image",
+    "model": "pose_landmarker_lite.task",
+    "model_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+    "max_poses": 1
+  },
+  "video_sha256": "34c98f1cef34447e49aec17ddf083c1f3eaed5bea21c6d7266ca2e373e3d4b04",
+  "c3d_sha256": "928d11150730bb5c6599c65b2584d2b3278a756a47f9046bfb0084cbc9e948cb",
+  "alignment_valid": false,
+  "configuration": null,
+  "optical": {
+    "label_blocks": [
+      "LABELS",
+      "LABELS2",
+      "LABELS3"
+    ],
+    "frames": 1446,
+    "rate_hz": 200.0,
+    "units": "mm",
+    "ezc3d_first_frame": 457,
+    "ezc3d_last_frame": 1902,
+    "time_convention": "ezc3d zero-based frame index / rate; video synchronization unverified",
+    "events": {
+      "USED": [
+        3
+      ],
+      "CONTEXTS": [
+        "General",
+        "General",
+        "General"
+      ],
+      "ICON_IDS": [
+        0,
+        1,
+        1
+      ],
+      "LABELS": [
+        "Event",
+        "Foot Strike",
+        "Foot Strike"
+      ],
+      "DESCRIPTIONS": [
+        "A general (unspecified) event",
+        "The instant the heel strikes the ground",
+        "The instant the heel strikes the ground"
+      ],
+      "SUBJECTS": [
+        "P01",
+        "P01",
+        "P01"
+      ],
+      "TIMES": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          2.430000066757202,
+          7.019999980926514,
+          7.784999847412109
+        ]
+      ],
+      "GENERIC_FLAGS": [
+        1,
+        0,
+        0
+      ]
+    },
+    "parameter_groups": [
+      "TRIAL",
+      "SUBJECTS",
+      "POINT",
+      "ANALOG",
+      "FORCE_PLATFORM",
+      "EVENT_CONTEXT",
+      "EVENT",
+      "MANUFACTURER",
+      "ANALYSIS",
+      "PROCESSING"
+    ],
+    "joint_valid_samples": {
+      "REJC": 397,
+      "RSJC": 386,
+      "LWJC": 368,
+      "LEJC": 378,
+      "RWJC": 348,
+      "LSJC": 314,
+      "LKJC": 382,
+      "RKJC": 397,
+      "LAJC": 389,
+      "LHJC": 360,
+      "RHJC": 360,
+      "RAJC": 359
+    }
+  }
+}

@@ -1,0 +1,3 @@
+participant_id,trial_id,camera_id,video_filename,c3d_filename,video_size,c3d_size,match_status,validation_status
+P01,RUN_01,A1,subject_1_run_1_A1.mp4,P01_RUN_01.c3d,142917210,14525856,candidate,alignment_unverified
+P01,RUN_01,A2,subject_1_run_1_A2.mp4,P01_RUN_01.c3d,147120369,14525856,candidate,alignment_unverified

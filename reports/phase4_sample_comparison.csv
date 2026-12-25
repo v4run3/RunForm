@@ -1,0 +1,9 @@
+dataset_doi,recording_id,metric,scheduled_frames,estimated_frames,estimate_mean_deg,reference_frames,matched_frames,mae_deg,rmse_deg,status
+10.26181/33383809.v2,,right_knee_angle,0,0,,0,0,,,inventory_unavailable
+10.17632/9cr3fjhrzy.1,a0071a49-5725-40a3-aa71-ca0a0ef66423,right_knee_angle,6,6,147.1737,0,0,,,awaiting_blind_annotation
+10.26181/33383809.v2,,right_hip_angle,0,0,,0,0,,,inventory_unavailable
+10.17632/9cr3fjhrzy.1,a0071a49-5725-40a3-aa71-ca0a0ef66423,right_hip_angle,6,6,167.3097,0,0,,,awaiting_blind_annotation
+10.26181/33383809.v2,,forward_lean,0,0,,0,0,,,inventory_unavailable
+10.17632/9cr3fjhrzy.1,a0071a49-5725-40a3-aa71-ca0a0ef66423,forward_lean,6,6,5.9097,0,0,,,awaiting_blind_annotation
+10.26181/33383809.v2,,right_elbow_angle,0,0,,0,0,,,inventory_unavailable
+10.17632/9cr3fjhrzy.1,a0071a49-5725-40a3-aa71-ca0a0ef66423,right_elbow_angle,6,6,75.3185,0,0,,,awaiting_blind_annotation

@@ -110,7 +110,7 @@ def measured_points(points, task):
     return {key: float(signals[key][0]) for key in METRICS if math.isfinite(signals[key][0])}
 
 
-def evaluate(path):
+def evaluate(path, *, output=None, agreement_dir=None):
     export = json.loads(path.read_bytes())
     tasks = selection()
     if export.get("reviewed") is not True or set(export["records"]) != {t["recording_id"] for t in tasks}:
@@ -167,10 +167,11 @@ def evaluate(path):
             ax.scatter([(p["reference"] + p["measured"])/2 for p in group], [p["error"] for p in group])
             ax.axhline(0, color="gray")
             ax.set(title=key, xlabel="Pair mean (deg)", ylabel="RunForm minus reviewer (deg)")
-        LOCAL.mkdir(parents=True, exist_ok=True)
-        fig.savefig(LOCAL / "reference_agreement.pdf")
+        directory = agreement_dir or LOCAL
+        directory.mkdir(parents=True, exist_ok=True)
+        fig.savefig(directory / "reference_agreement.pdf")
         plt.close(fig)
-    write_json(OUTPUT, {"status": "review_uploaded", "coverage": coverage, "recordings": results})
+    write_json(output or OUTPUT, {"status": "review_uploaded", "coverage": coverage, "recordings": results})
 
 
 if __name__ == "__main__":
