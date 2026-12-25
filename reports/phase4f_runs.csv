@@ -1,0 +1,11 @@
+video,condition,seconds,pose_frames,multiple,frames,view,direction,strides,cadence,reason,model
+fd2b2e29-a0bb-4e9e-80fd-1589add5787b,clean,7.009,120,0,120,side,right,6,172.80000000000004,,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+fd2b2e29-a0bb-4e9e-80fd-1589add5787b,dark,7.596,120,0,120,side,right,7,170.27027027027026,,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+fd2b2e29-a0bb-4e9e-80fd-1589add5787b,dark_boost,9.192,120,0,120,side,right,7,170.27027027027026,,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+fd2b2e29-a0bb-4e9e-80fd-1589add5787b,blur,7.579,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+fd2b2e29-a0bb-4e9e-80fd-1589add5787b,blur_sharpen,9.435,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+3d2aab25-4d67-4299-b7e0-310bcca12ea6,clean,5.723,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+3d2aab25-4d67-4299-b7e0-310bcca12ea6,dark,5.056,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+3d2aab25-4d67-4299-b7e0-310bcca12ea6,dark_boost,7.624,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+3d2aab25-4d67-4299-b7e0-310bcca12ea6,blur,6.927,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+3d2aab25-4d67-4299-b7e0-310bcca12ea6,blur_sharpen,9.243,120,0,120,side,right,0,,Alternating contact estimates with visible flight could not be established.,59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
