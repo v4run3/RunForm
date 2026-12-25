@@ -12,6 +12,10 @@
 
 ## Phase III assessment
 
+Current development is on `phase-4-q2e-gate-cp`. The Phase 3 release remains historical. Start with the [research status index](reports/README.md) and [command guide](scripts/README.md) for subsequent work. The active app includes an experimental stride panel and insufficient-evidence messages. Independent reviewer returns are still pending. The gAIt ordinal experiment is prepared but untrained. AthletePose3D is paused for author clarification. No supervised form or Q2E model has been trained in Phase 4.
+
+For optional offline YOLO inference, use the [YOLO setup guide](docs/optional-yolo.md). MediaPipe remains the application default. Restricted data, reviewer returns and private audit artifacts stay outside Git.
+
 Start with the [completion report and reproduction guide](reports/phase3_completion.md), [93-recording audit](reports/full_dataset_audit.md) and [independent review instructions](reports/reference_validation.md).
 
 React sends completed files to FastAPI. MediaPipe Pose Landmarker supplies 2D tracks. Track quality, timestamps and camera geometry control which measurements are available. An optional locally trained Isolation Forest compares six clip summaries with 35 development recordings. A separate gait estimator adds timing and phase-aligned observations when supported. The application keeps measurements, model explanations and review suggestions separate. Live preview does not assign full-clip scores.

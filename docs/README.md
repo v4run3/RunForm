@@ -1,5 +1,14 @@
 # Docs
 
+## Current implementation
+
+- [Research report index and workflow status](../reports/README.md)
+- [Research command index](../scripts/README.md)
+- [Independent reviewer instructions](phase4d_reviewer.md)
+- [Optional YOLO setup](optional-yolo.md)
+
+Application entry points remain src/runform/api.py and frontend/. Runtime pose processing is in src/runform/pose/. Research acquisition and experiment modules remain in src/runform/ml/, with command wrappers in scripts/ and interactive workflows in notebooks/. The ml package also contains existing runtime model loaders, so it is not moved wholesale. Phase 4B is imported by the application and remains alongside runtime pose code.
+
 Start with the [Phase III results and verification commands](../reports/phase3_completion.md). The [dataset audit](../reports/full_dataset_audit.md) and [blind annotation workflow](../reports/reference_validation.md) document the remaining research limits.
 
 Written artifacts that feed directly into the thesis:
